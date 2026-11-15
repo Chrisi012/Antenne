@@ -9,7 +9,7 @@ type CompiledFn2D = (
 
 const fnCache = new Map<string, CompiledFn1D>();
 
-function getCompiledFn1D(code: string): CompiledFn1D {
+export function getCompiledFn1D(code: string): CompiledFn1D {
   let fn = fnCache.get(code);
   if (!fn) {
     fn = new Function('x', 'params', code) as CompiledFn1D;
@@ -71,10 +71,11 @@ export const DB_FLOOR = -40;
 
 export function evaluatePolar(
   argomento: Argomento,
-  params: Record<string, number>
+  params: Record<string, number>,
+  fnCodeOverride?: string
 ): PolarData {
   try {
-    const fn = getCompiledFn1D(argomento.funzione_js);
+    const fn = getCompiledFn1D(fnCodeOverride ?? argomento.funzione_js);
     const { min, max, punti } = argomento.asse_x;
     const thetaRad = linspace(min, max, punti);
     const thetaDeg = thetaRad.map((t) => (t * 180) / Math.PI);

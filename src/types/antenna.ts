@@ -28,6 +28,7 @@ export interface Argomento {
   asse_x: Asse;
   asse_y?: Asse;
   funzione_js: string;
+  funzione_js_piano_e?: string;
 }
 
 export interface Modulo {

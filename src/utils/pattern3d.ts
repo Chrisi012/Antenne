@@ -1,5 +1,5 @@
 import type { Argomento } from '../types/antenna';
-import { linspace } from './mathEval';
+import { getCompiledFn1D, linspace } from './mathEval';
 
 export interface SphericalPattern3D {
   x: number[][];
@@ -261,17 +261,18 @@ function eval3DPoint(
       );
 
     case 'schelkunoff_fourier_schiere_2d': {
-      const M = params.M ?? 4;
-      const N = params.N ?? 4;
-      const d = params.d_lambda ?? 0.5;
-      const psix = 2 * Math.PI * d * sinT * cosP;
-      const psiy = 2 * Math.PI * d * sinT * sinP;
+      const Nx = params.N_x ?? 4;
+      const Ny = params.N_y ?? 4;
+      const dxL = params.d_x_lambda ?? 0.5;
+      const dyL = params.d_y_lambda ?? 0.5;
+      const psix = 2 * Math.PI * dxL * sinT * cosP;
+      const psiy = 2 * Math.PI * dyL * sinT * sinP;
       const dx = Math.sin(psix / 2);
       const dy = Math.sin(psiy / 2);
       const fx =
-        Math.abs(dx) < 1e-6 ? 1.0 : Math.abs(Math.sin((M * psix) / 2) / (M * dx));
+        Math.abs(dx) < 1e-6 ? 1.0 : Math.abs(Math.sin((Nx * psix) / 2) / (Nx * dx));
       const fy =
-        Math.abs(dy) < 1e-6 ? 1.0 : Math.abs(Math.sin((N * psiy) / 2) / (N * dy));
+        Math.abs(dy) < 1e-6 ? 1.0 : Math.abs(Math.sin((Ny * psiy) / 2) / (Ny * dy));
       return fx * fy;
     }
 
@@ -304,10 +305,11 @@ function eval3DPoint(
     case 'antenna_a_tromba_guida': {
       if (cosT < 0) return 0;
       const a1 = params.a1_lambda ?? 5.5;
-      const rho2 = params.rho2_lambda ?? 6;
-      const b1 = 0.75 * a1;
+      const b1 = params.b_lambda ?? 4.0;
+      const rho2 = params.rho2_lambda ?? 6.0;
+      const rho1 = params.rho1_lambda ?? 6.0;
       const fH = hornIntegral(a1, rho2, sinT * cosP, true);
-      const fE = hornIntegral(b1, rho2, sinT * sinP, false);
+      const fE = hornIntegral(b1, rho1, sinT * sinP, false);
       return cosT * fH * fE;
     }
 
@@ -321,8 +323,10 @@ function eval3DPoint(
       if (cosT < 0) return 0;
       const W = params.W_lambda ?? 0.4;
       const L = params.L_lambda ?? 0.3;
-      const fE = Math.abs(Math.cos(Math.PI * L * sinT * cosP));
-      const fH = Math.abs(sinc(Math.PI * W * sinT * sinP));
+      const h = params.h_lambda ?? 0.02;
+      const uh = Math.PI * h * sinT * sinP;
+      const fE = Math.abs(sinc(uh) * Math.cos(Math.PI * L * sinT * sinP));
+      const fH = Math.abs(sinc(Math.PI * W * sinT * cosP));
       return cosT * fE * fH;
     }
 
@@ -484,12 +488,39 @@ export function evaluateSphericalPattern3D(
   const thetas = linspace(0, Math.PI, nTheta);
   const phis = linspace(0, 2 * Math.PI, nPhi);
 
+  const hasDualPlanes = Boolean(argomento.funzione_js_piano_e);
+  const fnH = getCompiledFn1D(argomento.funzione_js);
+  const fnE = argomento.funzione_js_piano_e
+    ? getCompiledFn1D(argomento.funzione_js_piano_e)
+    : null;
+
+  // For broadside +z apertures & planar arrays with dual planes, reconstruct 3D from exact fnH & fnE
+  const useDualPlaneSeparable =
+    hasDualPlanes &&
+    argomento.id !== 'schiera_due_elementi_moltiplicazione' &&
+    argomento.id !== 'riflettore_piano_angolare' &&
+    argomento.id !== 'teorema_equivalenza_huygens';
+
   const rawR: number[][] = [];
   for (let i = 0; i < thetas.length; i++) {
     const th = thetas[i];
+    const sinTh = Math.sin(th);
+    const cosTh = Math.cos(th);
     const row: number[] = [];
     for (let j = 0; j < phis.length; j++) {
-      const val = eval3DPoint(argomento.id, th, phis[j], params);
+      const ph = phis[j];
+      let val: number;
+      if (useDualPlaneSeparable && fnE) {
+        const sx = Math.max(-1, Math.min(1, sinTh * Math.cos(ph)));
+        const sy = Math.max(-1, Math.min(1, sinTh * Math.sin(ph)));
+        const thX = cosTh >= 0 ? Math.asin(sx) : Math.PI - Math.asin(sx);
+        const thY = cosTh >= 0 ? Math.asin(sy) : Math.PI - Math.asin(sy);
+        val = Math.abs(fnH(thX, params)) * Math.abs(fnE(thY, params));
+      } else if (!hasDualPlanes) {
+        val = Math.abs(fnH(th, params));
+      } else {
+        val = eval3DPoint(argomento.id, th, ph, params);
+      }
       row.push(Number.isFinite(val) ? Math.max(0, val) : 0);
     }
     rawR.push(row);
@@ -540,13 +571,22 @@ export function evaluateEHGrid3D(
   const thetaEDeg = thetaERad.map((t) => (t * 180) / Math.PI);
   const thetaHDeg = thetaHRad.map((t) => (t * 180) / Math.PI);
 
+  const fnH = getCompiledFn1D(argomento.funzione_js);
+  const fnE = argomento.funzione_js_piano_e
+    ? getCompiledFn1D(argomento.funzione_js_piano_e)
+    : null;
+
   // z[i][j] corresponds to (thetaH[i], thetaE[j]) in Plotly surface
   const raw: number[][] = [];
   for (let i = 0; i < thetaHRad.length; i++) {
     const thH = thetaHRad[i];
+    const hVal = fnE ? Math.abs(fnH(thH, params)) : 1;
     const row: number[] = [];
     for (let j = 0; j < thetaERad.length; j++) {
-      const val = evalEHPoint(argomento.id, thetaERad[j], thH, params);
+      const thE = thetaERad[j];
+      const val = fnE
+        ? hVal * Math.abs(fnE(thE, params))
+        : evalEHPoint(argomento.id, thE, thH, params);
       row.push(Number.isFinite(val) ? Math.max(0, val) : 0);
     }
     raw.push(row);

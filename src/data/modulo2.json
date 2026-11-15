@@ -221,7 +221,8 @@
         "max": 6.2831853,
         "punti": 360
       },
-      "funzione_js": "const { k, d_lambda, alpha } = params; const elem = Math.abs(Math.sin(x)); const psi = alpha + 2 * Math.PI * d_lambda * Math.sin(x); const af = Math.sqrt(1 + k * k + 2 * k * Math.cos(psi)); return (elem * af) / (1 + k);"
+      "funzione_js": "const { k, d_lambda, alpha } = params; const psi = alpha + 2 * Math.PI * d_lambda * Math.cos(x); const af = Math.sqrt(1 + k * k + 2 * k * Math.cos(psi)); return af / (1 + k);",
+      "funzione_js_piano_e": "const { k, d_lambda, alpha } = params; const elem = Math.abs(Math.sin(x)); const psi = alpha + 2 * Math.PI * d_lambda * Math.sin(x); const af = Math.sqrt(1 + k * k + 2 * k * Math.cos(psi)); return (elem * af) / (1 + k);"
     },
     {
       "id": "schiera_lineare_uniforme",
@@ -322,44 +323,44 @@
       "formula_latex": "(AF)n = \\left[\\frac{1}{M}\\frac{\\sin\\left(\\frac{M}{2}\\psi_x\\right)}{\\sin\\left(\\frac{\\psi_x}{2}\\right)}\\right]\\left[\\frac{1}{N}\\frac{\\sin\\left(\\frac{N}{2}\\psi_y\\right)}{\\sin\\left(\\frac{\\psi_y}{2}\\right)}\\right], \\quad |E|=\\left|\\prod{k=1}^{n-1}(z-z_k)\\right|",
       "parametri": [
         {
-          "nome": "M",
-          "simbolo_latex": "M",
-          "descrizione": "Numero di elementi lungo l'asse x",
+          "nome": "N_x",
+          "simbolo_latex": "N_x",
+          "descrizione": "Numero di elementi lungo l'asse x (Piano H)",
           "unita": "adim",
           "min": 1,
-          "max": 10,
+          "max": 12,
           "step": 1,
           "default": 4
         },
         {
-          "nome": "N",
-          "simbolo_latex": "N",
-          "descrizione": "Numero di elementi lungo l'asse y",
+          "nome": "N_y",
+          "simbolo_latex": "N_y",
+          "descrizione": "Numero di elementi lungo l'asse y (Piano E)",
           "unita": "adim",
           "min": 1,
-          "max": 10,
+          "max": 12,
           "step": 1,
           "default": 4
         },
         {
-          "nome": "d_lambda",
-          "simbolo_latex": "d/\\lambda",
-          "descrizione": "Spaziatura normalizzata della griglia (d_x = d_y = d)",
+          "nome": "d_x_lambda",
+          "simbolo_latex": "d_x/\\lambda",
+          "descrizione": "Spaziatura normalizzata lungo l'asse x",
           "unita": "adim",
           "min": 0.25,
-          "max": 1.0,
+          "max": 1.2,
           "step": 0.05,
           "default": 0.5
         },
         {
-          "nome": "phi",
-          "simbolo_latex": "\\phi",
-          "descrizione": "Angolo azimutale del piano di taglio",
-          "unita": "rad",
-          "min": 0.0,
-          "max": 1.5708,
-          "step": 0.157,
-          "default": 0.7854
+          "nome": "d_y_lambda",
+          "simbolo_latex": "d_y/\\lambda",
+          "descrizione": "Spaziatura normalizzata lungo l'asse y",
+          "unita": "adim",
+          "min": 0.25,
+          "max": 1.2,
+          "step": 0.05,
+          "default": 0.5
         }
       ],
       "tipo_grafico": "polare_2d",
@@ -369,7 +370,8 @@
         "max": 6.2831853,
         "punti": 360
       },
-      "funzione_js": "const { M, N, d_lambda, phi } = params; const psix = 2 * Math.PI * d_lambda * Math.sin(x) * Math.cos(phi); const psiy = 2 * Math.PI * d_lambda * Math.sin(x) * Math.sin(phi); const dx = Math.sin(psix / 2); const dy = Math.sin(psiy / 2); const fx = Math.abs(dx) < 1e-6 ? 1.0 : Math.abs(Math.sin((M * psix) / 2) / (M * dx)); const fy = Math.abs(dy) < 1e-6 ? 1.0 : Math.abs(Math.sin((N * psiy) / 2) / (N * dy)); return fx * fy;"
+      "funzione_js": "const { N_x, d_x_lambda } = params; const psix = 2 * Math.PI * d_x_lambda * Math.sin(x); const dx = Math.sin(psix / 2); return Math.abs(dx) < 1e-6 ? 1.0 : Math.abs(Math.sin((N_x * psix) / 2) / (N_x * dx));",
+      "funzione_js_piano_e": "const { N_y, d_y_lambda } = params; const psiy = 2 * Math.PI * d_y_lambda * Math.sin(x); const dy = Math.sin(psiy / 2); return Math.abs(dy) < 1e-6 ? 1.0 : Math.abs(Math.sin((N_y * psiy) / 2) / (N_y * dy));"
     }
   ]
 }

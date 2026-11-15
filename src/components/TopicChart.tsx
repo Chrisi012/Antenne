@@ -192,27 +192,65 @@ export function TopicChart({ argomento, params }: TopicChartProps) {
       const res = evaluatePolar(argomento, params);
       if (res.error) return { error: res.error };
 
+      const hasPianoE = Boolean(argomento.funzione_js_piano_e);
+      const resE = hasPianoE
+        ? evaluatePolar(argomento, params, argomento.funzione_js_piano_e)
+        : null;
+      if (resE?.error) return { error: resE.error };
+
       const isDb = polarScale === 'db';
       const rValues = isDb ? res.rDb : res.rLinear;
 
+      const traces: Record<string, unknown>[] = [
+        {
+          type: 'scatterpolar',
+          mode: 'lines',
+          name: hasPianoE ? 'Piano H (φ=0°)' : 'Diagramma',
+          theta: res.thetaDeg,
+          r: rValues,
+          fill: 'toself',
+          fillcolor: 'rgba(79, 70, 229, 0.14)',
+          line: { color: '#4f46e5', width: 2.3 },
+          hovertemplate: isDb
+            ? `${hasPianoE ? 'Piano H · ' : ''}θ: %{theta:.1f}°<br>Livello: %{r:.2f} dB<extra></extra>`
+            : `${hasPianoE ? 'Piano H · ' : ''}θ: %{theta:.1f}°<br>Ampiezza: %{r:.4g}<extra></extra>`,
+        },
+      ];
+
+      if (hasPianoE && resE) {
+        traces.push({
+          type: 'scatterpolar',
+          mode: 'lines',
+          name: 'Piano E (φ=90°)',
+          theta: resE.thetaDeg,
+          r: isDb ? resE.rDb : resE.rLinear,
+          fill: 'toself',
+          fillcolor: 'rgba(225, 29, 72, 0.10)',
+          line: { color: '#e11d48', width: 2.2, dash: 'dash' },
+          hovertemplate: isDb
+            ? 'Piano E · θ: %{theta:.1f}°<br>Livello: %{r:.2f} dB<extra></extra>'
+            : 'Piano E · θ: %{theta:.1f}°<br>Ampiezza: %{r:.4g}<extra></extra>',
+        });
+      }
+
       return {
-        data: [
-          {
-            type: 'scatterpolar',
-            mode: 'lines',
-            theta: res.thetaDeg,
-            r: rValues,
-            fill: 'toself',
-            fillcolor: 'rgba(79, 70, 229, 0.14)',
-            line: { color: '#4f46e5', width: 2.2 },
-            hovertemplate: isDb
-              ? 'θ: %{theta:.1f}°<br>Livello: %{r:.2f} dB<extra></extra>'
-              : 'θ: %{theta:.1f}°<br>Ampiezza: %{r:.4g}<extra></extra>',
-          },
-        ],
+        subtitle: hasPianoE
+          ? `Confronto Piani Principali 2D: Piano H (φ=0°) e Piano E (φ=90°) · ${argomento.asse_x.punti} punti`
+          : undefined,
+        data: traces,
         layout: {
           autosize: true,
-          margin: { l: 48, r: 48, t: 36, b: 36 },
+          showlegend: hasPianoE,
+          legend: hasPianoE
+            ? {
+                orientation: 'h',
+                x: 0.5,
+                xanchor: 'center',
+                y: -0.08,
+                font: { size: 11, color: '#334155' },
+              }
+            : undefined,
+          margin: { l: 48, r: 48, t: 36, b: hasPianoE ? 52 : 36 },
           paper_bgcolor: 'transparent',
           polar: {
             bgcolor: '#ffffff',

@@ -35,7 +35,8 @@
         "max": 6.2831853,
         "punti": 360
       },
-      "funzione_js": "const { w_J, w_M } = params; const denom = w_J + w_M; if (denom <= 1e-6) return 0; return Math.abs(w_J * Math.cos(x) + w_M) / denom;"
+      "funzione_js": "const { w_J, w_M } = params; const denom = w_J + w_M; if (denom <= 1e-6) return 0; return Math.abs(w_J + w_M * Math.cos(x)) / denom;",
+      "funzione_js_piano_e": "const { w_J, w_M } = params; const denom = w_J + w_M; if (denom <= 1e-6) return 0; return Math.abs(w_J * Math.cos(x) + w_M) / denom;"
     },
     {
       "id": "apertura_rettangolare",
@@ -66,10 +67,10 @@
         {
           "nome": "config",
           "simbolo_latex": "\\text{Modo}",
-          "descrizione": "0 = Piano assorbente (E), 1 = Piano metallico (E), 2 = Piano metallico (H)",
+          "descrizione": "0 = Piano assorbente (uniforme), 1 = Piano metallico (TE10)",
           "unita": "adim",
           "min": 0,
-          "max": 2,
+          "max": 1,
           "step": 1,
           "default": 0
         }
@@ -81,7 +82,8 @@
         "max": 6.2831853,
         "punti": 360
       },
-      "funzione_js": "const { a_lambda, b_lambda, config } = params; if (config < 0.5) { const u = Math.PI * a_lambda * Math.sin(x); const sinc = Math.abs(u) < 1e-6 ? 1.0 : Math.sin(u) / u; return 0.5 * (1 + Math.cos(x)) * Math.abs(sinc); } if (Math.cos(x) < 0) return 0; if (config < 1.5) { const u = Math.PI * b_lambda * Math.sin(x); const sinc = Math.abs(u) < 1e-6 ? 1.0 : Math.sin(u) / u; return Math.abs(sinc); } const u = Math.PI * a_lambda * Math.sin(x); const halfPi = Math.PI / 2; if (Math.abs(Math.abs(u) - halfPi) < 1e-5) return Math.abs(Math.cos(x)) * (Math.PI / 4); const val = (halfPi * halfPi * Math.cos(u)) / (u * u - halfPi * halfPi); return Math.abs(Math.cos(x) * val);"
+      "funzione_js": "const { a_lambda, config } = params; if (config < 0.5) { const u = Math.PI * a_lambda * Math.sin(x); const sinc = Math.abs(u) < 1e-6 ? 1.0 : Math.sin(u) / u; return 0.5 * (1 + Math.cos(x)) * Math.abs(sinc); } if (Math.cos(x) < 0) return 0; const u = Math.PI * a_lambda * Math.sin(x); const halfPi = Math.PI / 2; if (Math.abs(Math.abs(u) - halfPi) < 1e-5) return Math.abs(Math.cos(x)) * (Math.PI / 4); const val = (halfPi * halfPi * Math.cos(u)) / (u * u - halfPi * halfPi); return Math.abs(Math.cos(x) * val);",
+      "funzione_js_piano_e": "const { b_lambda, config } = params; const u = Math.PI * b_lambda * Math.sin(x); const sinc = Math.abs(u) < 1e-6 ? 1.0 : Math.sin(u) / u; if (config < 0.5) return 0.5 * (1 + Math.cos(x)) * Math.abs(sinc); if (Math.cos(x) < 0) return 0; return Math.abs(sinc);"
     },
     {
       "id": "antenna_a_tromba_guida",
@@ -100,9 +102,29 @@
           "default": 5.5
         },
         {
+          "nome": "b_lambda",
+          "simbolo_latex": "b/\\lambda",
+          "descrizione": "Altezza normalizzata dell'apertura nel piano E",
+          "unita": "adim",
+          "min": 1.0,
+          "max": 10.0,
+          "step": 0.5,
+          "default": 4.0
+        },
+        {
           "nome": "rho2_lambda",
           "simbolo_latex": "\\rho_2/\\lambda",
-          "descrizione": "Lunghezza assiale normalizzata della tromba (molto grande => guida piana)",
+          "descrizione": "Lunghezza assiale normalizzata nel piano H",
+          "unita": "adim",
+          "min": 2.0,
+          "max": 50.0,
+          "step": 1.0,
+          "default": 6.0
+        },
+        {
+          "nome": "rho1_lambda",
+          "simbolo_latex": "\\rho_1/\\lambda",
+          "descrizione": "Lunghezza assiale normalizzata nel piano E",
           "unita": "adim",
           "min": 2.0,
           "max": 50.0,
@@ -117,7 +139,8 @@
         "max": 6.2831853,
         "punti": 360
       },
-      "funzione_js": "const { a1_lambda, rho2_lambda } = params; if (Math.cos(x) < 0) return 0; const steps = 28; const du = 1.0 / steps; const kPhase = (Math.PI * a1_lambda * a1_lambda) / Math.max(rho2_lambda, 0.1); const kSin = 2 * Math.PI * a1_lambda * Math.sin(x); let re = 0; let im = 0; for (let i = 0; i < steps; i++) { const u = -0.5 + (i + 0.5) * du; const w = Math.cos(Math.PI * u); const phi = kSin * u - kPhase * u * u; re += w * Math.cos(phi) * du; im += w * Math.sin(phi) * du; } return Math.cos(x) * (Math.PI / 2) * Math.sqrt(re * re + im * im);"
+      "funzione_js": "const { a1_lambda, rho2_lambda } = params; if (Math.cos(x) < 0) return 0; const steps = 28; const du = 1.0 / steps; const kPhase = (Math.PI * a1_lambda * a1_lambda) / Math.max(rho2_lambda, 0.1); const kSin = 2 * Math.PI * a1_lambda * Math.sin(x); let re = 0; let im = 0; for (let i = 0; i < steps; i++) { const u = -0.5 + (i + 0.5) * du; const w = Math.cos(Math.PI * u); const phi = kSin * u - kPhase * u * u; re += w * Math.cos(phi) * du; im += w * Math.sin(phi) * du; } return Math.cos(x) * (Math.PI / 2) * Math.sqrt(re * re + im * im);",
+      "funzione_js_piano_e": "const { b_lambda, rho1_lambda } = params; if (Math.cos(x) < 0) return 0; const steps = 28; const du = 1.0 / steps; const kPhase = (Math.PI * b_lambda * b_lambda) / Math.max(rho1_lambda, 0.1); const kSin = 2 * Math.PI * b_lambda * Math.sin(x); let re = 0; let im = 0; for (let i = 0; i < steps; i++) { const u = -0.5 + (i + 0.5) * du; const phi = kSin * u - kPhase * u * u; re += Math.cos(phi) * du; im += Math.sin(phi) * du; } return 0.5 * (1 + Math.cos(x)) * Math.sqrt(re * re + im * im);"
     },
     {
       "id": "riflettore_piano_angolare",
@@ -153,7 +176,8 @@
         "max": 6.2831853,
         "punti": 360
       },
-      "funzione_js": "const { N, s_lambda } = params; const nInt = Math.max(1, Math.round(N)); const halfAlpha = Math.PI / (2 * nInt); const phi = Math.atan2(Math.sin(x), Math.cos(x)); if (Math.abs(phi) > halfAlpha) return 0; const evalAF = (ang) => { let re = 0; let im = 0; for (let m = 0; m < 2 * nInt; m++) { const sign = m % 2 === 0 ? 1 : -1; const arg = 2 * Math.PI * s_lambda * Math.cos(ang - (m * Math.PI) / nInt); re += sign * Math.cos(arg); im += sign * Math.sin(arg); } return Math.sqrt(re * re + im * im); }; let maxVal = 1e-6; for (let k = 0; k <= 40; k++) { const a = -halfAlpha + (2 * halfAlpha * k) / 40; const v = evalAF(a); if (v > maxVal) maxVal = v; } return evalAF(phi) / maxVal;"
+      "funzione_js": "const { N, s_lambda } = params; const nInt = Math.max(1, Math.round(N)); const halfAlpha = Math.PI / (2 * nInt); const phi = Math.atan2(Math.sin(x), Math.cos(x)); if (Math.abs(phi) > halfAlpha) return 0; const evalAF = (ang) => { let re = 0; let im = 0; for (let m = 0; m < 2 * nInt; m++) { const sign = m % 2 === 0 ? 1 : -1; const arg = 2 * Math.PI * s_lambda * Math.cos(ang - (m * Math.PI) / nInt); re += sign * Math.cos(arg); im += sign * Math.sin(arg); } return Math.sqrt(re * re + im * im); }; let maxVal = 1e-6; for (let k = 0; k <= 40; k++) { const a = -halfAlpha + (2 * halfAlpha * k) / 40; const v = evalAF(a); if (v > maxVal) maxVal = v; } return evalAF(phi) / maxVal;",
+      "funzione_js_piano_e": "const { N, s_lambda } = params; const nInt = Math.max(1, Math.round(N)); if (Math.cos(x) < 0) return 0; const evalE = (th) => { let re = 0; let im = 0; for (let m = 0; m < 2 * nInt; m++) { const sign = m % 2 === 0 ? 1 : -1; const arg = 2 * Math.PI * s_lambda * Math.cos(th) * Math.cos((m * Math.PI) / nInt); re += sign * Math.cos(arg); im += sign * Math.sin(arg); } return Math.abs(Math.cos(th)) * Math.sqrt(re * re + im * im); }; let maxVal = 1e-6; for (let k = 0; k <= 40; k++) { const a = -Math.PI / 2 + (Math.PI * k) / 40; const v = evalE(a); if (v > maxVal) maxVal = v; } return evalE(x) / maxVal;"
     },
     {
       "id": "riflettore_parabolico",
@@ -180,6 +204,16 @@
           "max": 0.05,
           "step": 0.005,
           "default": 0.0
+        },
+        {
+          "nome": "D_lambda",
+          "simbolo_latex": "D/\\lambda",
+          "descrizione": "Diametro normalizzato del riflettore parabolico",
+          "unita": "adim",
+          "min": 4.0,
+          "max": 40.0,
+          "step": 1.0,
+          "default": 12.0
         }
       ],
       "tipo_grafico": "cartesiano_2d",
@@ -218,14 +252,14 @@
           "default": 0.3
         },
         {
-          "nome": "piano",
-          "simbolo_latex": "\\text{Piano}",
-          "descrizione": "Piano principale: 0 = Piano E (y-z), 1 = Piano H (x-z)",
+          "nome": "h_lambda",
+          "simbolo_latex": "h/\\lambda_0",
+          "descrizione": "Spessore normalizzato del substrato dielettrico",
           "unita": "adim",
-          "min": 0,
-          "max": 1,
-          "step": 1,
-          "default": 1
+          "min": 0.005,
+          "max": 0.1,
+          "step": 0.005,
+          "default": 0.02
         }
       ],
       "tipo_grafico": "polare_2d",
@@ -235,7 +269,8 @@
         "max": 6.2831853,
         "punti": 360
       },
-      "funzione_js": "const { W_lambda, L_lambda, piano } = params; if (Math.cos(x) < 0) return 0; if (piano < 0.5) return Math.abs(Math.cos(Math.PI * L_lambda * Math.sin(x))); const u = Math.PI * W_lambda * Math.sin(x); const sinc = Math.abs(u) < 1e-6 ? 1.0 : Math.sin(u) / u; return Math.abs(Math.cos(x) * sinc);"
+      "funzione_js": "const { W_lambda } = params; if (Math.cos(x) < 0) return 0; const u = Math.PI * W_lambda * Math.sin(x); const sinc = Math.abs(u) < 1e-6 ? 1.0 : Math.sin(u) / u; return Math.abs(Math.cos(x) * sinc);",
+      "funzione_js_piano_e": "const { L_lambda, h_lambda } = params; if (Math.cos(x) < 0) return 0; const uh = Math.PI * h_lambda * Math.sin(x); const sincH = Math.abs(uh) < 1e-6 ? 1.0 : Math.sin(uh) / uh; return Math.abs(sincH * Math.cos(Math.PI * L_lambda * Math.sin(x)));"
     }
   ]
 }

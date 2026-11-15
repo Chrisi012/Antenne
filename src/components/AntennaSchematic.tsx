@@ -929,37 +929,38 @@ function SchematicSchieraTchebyscheff(arg: Argomento, params: Record<string, num
 }
 
 function SchematicSchiera2D(arg: Argomento, params: Record<string, number>, mId: string) {
-  const M = Math.round(clamp(val(params, arg, 'M', 4), 1, 10));
-  const N = Math.round(clamp(val(params, arg, 'N', 4), 1, 10));
-  const d = val(params, arg, 'd_lambda', 0.5);
-  const phi = val(params, arg, 'phi', 0.7854);
+  const Nx = Math.round(clamp(val(params, arg, 'N_x', 4), 1, 12));
+  const Ny = Math.round(clamp(val(params, arg, 'N_y', 4), 1, 12));
+  const dx = val(params, arg, 'd_x_lambda', 0.5);
+  const dy = val(params, arg, 'd_y_lambda', 0.5);
 
   const cx = 290;
   const cy = 148;
-  const stepX = Math.min(34, 240 / Math.max(M, 1));
-  const stepY = Math.min(24, 155 / Math.max(N, 1));
-  const x0 = cx - ((M - 1) * stepX) / 2;
-  const y0 = cy - ((N - 1) * stepY) / 2;
+  const stepX = Math.min(34, (140 * dx) / Math.max(Nx, 1) + 12);
+  const stepY = Math.min(26, (105 * dy) / Math.max(Ny, 1) + 10);
+  const x0 = cx - ((Nx - 1) * stepX) / 2;
+  const y0 = cy - ((Ny - 1) * stepY) / 2;
 
   return (
     <g>
-      <rect x={x0 - 18} y={y0 - 16} width={(M - 1) * stepX + 36} height={(N - 1) * stepY + 32} rx={6} fill="#f8fafc" stroke="#cbd5e1" strokeWidth={1.2} />
-      {Array.from({ length: M }).map((_, ix) =>
-        Array.from({ length: N }).map((__, iy) => (
+      <rect x={x0 - 18} y={y0 - 16} width={(Nx - 1) * stepX + 36} height={(Ny - 1) * stepY + 32} rx={6} fill="#f8fafc" stroke="#cbd5e1" strokeWidth={1.2} />
+      {Array.from({ length: Nx }).map((_, ix) =>
+        Array.from({ length: Ny }).map((__, iy) => (
           <circle
             key={`${ix}-${iy}`}
             cx={x0 + ix * stepX}
             cy={y0 + iy * stepY}
-            r={4.2}
+            r={4.0}
             fill="#4f46e5"
             stroke="#0f172a"
             strokeWidth={1}
           />
         ))
       )}
-      {M > 1 && <DimensionLine x1={x0} y1={y0} x2={x0 + stepX} y2={y0} label={`d=${d.toFixed(2)}λ`} offset={28} markerId={mId} />}
-      <CalloutBadge x={24} y={24} text={`Griglia ${M} × ${N}`} tone="indigo" />
-      <CalloutBadge x={455} y={24} text={`φ = ${(phi * 180 / Math.PI).toFixed(0)}°`} tone="slate" />
+      {Nx > 1 && <DimensionLine x1={x0} y1={y0} x2={x0 + stepX} y2={y0} label={`dx=${dx.toFixed(2)}λ`} offset={26} markerId={mId} />}
+      {Ny > 1 && <DimensionLine x1={x0 + (Nx - 1) * stepX} y1={y0} x2={x0 + (Nx - 1) * stepX} y2={y0 + stepY} label={`dy=${dy.toFixed(2)}λ`} offset={-38} markerId={mId} />}
+      <CalloutBadge x={24} y={24} text={`Griglia ${Nx} × ${Ny}`} tone="indigo" />
+      <CalloutBadge x={415} y={24} text="Piani H (x) · E (y)" tone="slate" />
     </g>
   );
 }
@@ -1045,41 +1046,56 @@ function SchematicAperturaRettangolare(arg: Argomento, params: Record<string, nu
 
 function SchematicTromba(arg: Argomento, params: Record<string, number>, mId: string) {
   const a1 = val(params, arg, 'a1_lambda', 5.5);
-  const rho2 = val(params, arg, 'rho2_lambda', 6);
+  const b = val(params, arg, 'b_lambda', 4.0);
+  const rho2 = val(params, arg, 'rho2_lambda', 6.0);
+  const rho1 = val(params, arg, 'rho1_lambda', 6.0);
 
   const cy = 148;
-  const wgX = 76;
-  const wgW = 68;
-  const wgH = 34;
-  const flareLen = clamp(90 + rho2 * 5.2, 100, 310);
+  const wgX = 64;
+  const wgW = 58;
+  const wgH = 32;
+  const flareLen = clamp(85 + 0.5 * (rho2 + rho1) * 4.2, 95, 250);
   const apX = wgX + wgW + flareLen;
-  const apH = clamp(48 + a1 * 13, 60, 204);
+  const apH = clamp(46 + a1 * 12, 58, 194);
+  const depthX = clamp(18 + b * 4.5, 20, 64);
+  const depthY = clamp(10 + b * 2.4, 12, 34);
 
   return (
     <g>
       {/* Waveguide feed */}
       <rect x={wgX} y={cy - wgH / 2} width={wgW} height={wgH} fill="#f1f5f9" stroke="#0f172a" strokeWidth={2.2} />
-      {/* Horn flare */}
+      {/* Back/depth horn edges for 3D CAD perspective (E-plane height b) */}
+      <polygon
+        points={`${apX},${cy - apH / 2} ${apX + depthX},${cy - apH / 2 - depthY} ${apX + depthX},${cy + apH / 2 - depthY} ${apX},${cy + apH / 2}`}
+        fill="#e0e7ff"
+        fillOpacity={0.55}
+        stroke="#0f172a"
+        strokeWidth={1.8}
+      />
+      {/* Main horn flare */}
       <polygon
         points={`${wgX + wgW},${cy - wgH / 2} ${apX},${cy - apH / 2} ${apX},${cy + apH / 2} ${wgX + wgW},${cy + wgH / 2}`}
         fill="#eef2ff"
-        fillOpacity={0.55}
+        fillOpacity={0.6}
         stroke="#0f172a"
         strokeWidth={2.2}
       />
+      <line x1={wgX + wgW} y1={cy - wgH / 2} x2={apX + depthX} y2={cy - apH / 2 - depthY} stroke="#475569" strokeWidth={1.3} strokeDasharray="4 3" />
       {/* Curved phase front inside aperture */}
       <path
-        d={`M ${apX - 18} ${cy - apH / 2 + 6} Q ${apX + 4} ${cy} ${apX - 18} ${cy + apH / 2 - 6}`}
+        d={`M ${apX - 16} ${cy - apH / 2 + 6} Q ${apX + 4} ${cy} ${apX - 16} ${cy + apH / 2 - 6}`}
         fill="none"
         stroke="#0284c7"
         strokeWidth={1.8}
         strokeDasharray="4 3"
       />
-      <line x1={apX - 8} y1={cy} x2={apX + 44} y2={cy} stroke="#0284c7" strokeWidth={2} markerEnd={`url(#${mId}-ray)`} />
+      <line x1={apX + 8} y1={cy} x2={apX + depthX + 36} y2={cy} stroke="#0284c7" strokeWidth={2} markerEnd={`url(#${mId}-ray)`} />
 
-      <DimensionLine x1={apX} y1={cy - apH / 2} x2={apX} y2={cy + apH / 2} label={`a₁=${a1.toFixed(1)}λ`} offset={-44} markerId={mId} />
+      <DimensionLine x1={apX} y1={cy - apH / 2} x2={apX} y2={cy + apH / 2} label={`a₁=${a1.toFixed(1)}λ`} offset={-42} markerId={mId} />
+      <DimensionLine x1={apX} y1={cy - apH / 2} x2={apX + depthX} y2={cy - apH / 2 - depthY} label={`b=${b.toFixed(1)}λ`} offset={18} markerId={mId} />
       <DimensionLine x1={wgX + wgW} y1={cy + apH / 2} x2={apX} y2={cy + apH / 2} label={`ρ₂=${rho2.toFixed(1)}λ`} offset={-26} markerId={mId} />
-      <CalloutBadge x={24} y={24} text="Guida d'onda + Tromba" tone="indigo" />
+      <CalloutBadge x={24} y={24} text="Tromba Piramidale" tone="indigo" />
+      <CalloutBadge x={24} y={52} text={`ρ₁ = ${rho1.toFixed(1)}λ`} tone="slate" />
     </g>
   );
 }
@@ -1131,10 +1147,11 @@ function SchematicRiflettoreAngolare(arg: Argomento, params: Record<string, numb
 function SchematicParabolico(arg: Argomento, params: Record<string, number>, mId: string) {
   const n = val(params, arg, 'n', 2);
   const sigma = val(params, arg, 'sigma_lambda', 0);
+  const Dlam = val(params, arg, 'D_lambda', 12);
 
   const vertexX = 110;
   const cy = 148;
-  const D = 176;
+  const D = clamp(96 + Dlam * 2.8, 108, 208);
   const halfD = D / 2;
   const f = clamp(52 + (8 - n) * 14, 48, 138);
   const rimX = vertexX + (halfD * halfD) / (4 * f);
@@ -1156,7 +1173,7 @@ function SchematicParabolico(arg: Argomento, params: Record<string, number>, mId
       <text x={focusX + 8} y={cy - 10} fontSize={10.5} fontWeight={700} fill="#dc2626">Fuoco F</text>
 
       {/* Ray paths */}
-      {[-55, 55].map((r) => {
+      {[-halfD * 0.62, halfD * 0.62].map((r) => {
         const hitX = vertexX + (r * r) / (4 * f);
         return (
           <g key={r}>
@@ -1167,9 +1184,9 @@ function SchematicParabolico(arg: Argomento, params: Record<string, number>, mId
       })}
 
       <DimensionLine x1={vertexX} y1={cy + 34} x2={focusX} y2={cy + 34} label="f" offset={-18} markerId={mId} />
-      <DimensionLine x1={rimX} y1={cy - halfD} x2={rimX} y2={cy + halfD} label="D" offset={-30} markerId={mId} />
+      <DimensionLine x1={rimX} y1={cy - halfD} x2={rimX} y2={cy + halfD} label={`D=${Dlam.toFixed(0)}λ`} offset={-34} markerId={mId} />
 
-      <CalloutBadge x={435} y={24} text={`Taper n = ${n.toFixed(1)}`} tone="indigo" />
+      <CalloutBadge x={435} y={24} text={`Taper n = ${n.toFixed(0)}`} tone="indigo" />
       <CalloutBadge x={435} y={52} text={`σ/λ = ${sigma.toFixed(3)}`} tone={sigma > 0.02 ? 'amber' : 'slate'} />
     </g>
   );
@@ -1178,33 +1195,42 @@ function SchematicParabolico(arg: Argomento, params: Record<string, number>, mId
 function SchematicPatch(arg: Argomento, params: Record<string, number>, mId: string, hatchId: string) {
   const W = val(params, arg, 'W_lambda', 0.4);
   const L = val(params, arg, 'L_lambda', 0.3);
-  const piano = Math.round(val(params, arg, 'piano', 1));
+  const h = val(params, arg, 'h_lambda', 0.02);
 
-  const cx = 290;
+  const cx = 205;
   const cy = 148;
-  const pw = clamp(65 + W * 110, 75, 225);
-  const pl = clamp(45 + L * 125, 55, 145);
+  const pw = clamp(62 + W * 95, 72, 195);
+  const pl = clamp(45 + L * 120, 55, 145);
+  const hPx = clamp(8 + h * 280, 10, 38);
 
   return (
     <g>
-      {/* Ground plane & dielectric substrate */}
-      <rect x={cx - pw / 2 - 42} y={cy + pl / 2 + 12} width={pw + 84} height={14} fill={`url(#${hatchId})`} stroke="#0f172a" strokeWidth={1.4} />
-      <rect x={cx - pw / 2 - 42} y={cy - pl / 2 - 14} width={pw + 84} height={pl + 26} rx={4} fill="#ecfdf5" fillOpacity={0.7} stroke="#10b981" strokeWidth={1.2} />
-      <text x={cx - pw / 2 - 34} y={cy + pl / 2 + 4} fontSize={9.5} fontWeight={700} fill="#047857">Substrato h, ε_r</text>
+      {/* Top view: Ground plane & dielectric substrate */}
+      <rect x={cx - pw / 2 - 28} y={cy + pl / 2 + 12} width={pw + 56} height={12} fill={`url(#${hatchId})`} stroke="#0f172a" strokeWidth={1.4} />
+      <rect x={cx - pw / 2 - 28} y={cy - pl / 2 - 14} width={pw + 56} height={pl + 26} rx={4} fill="#ecfdf5" fillOpacity={0.7} stroke="#10b981" strokeWidth={1.2} />
 
       {/* Metallic patch */}
       <rect x={cx - pw / 2} y={cy - pl / 2} width={pw} height={pl} fill="#f59e0b" fillOpacity={0.35} stroke="#b45309" strokeWidth={2.2} />
       {/* Microstrip feed */}
-      <rect x={cx - 6} y={cy + pl / 2} width={12} height={24} fill="#f59e0b" fillOpacity={0.5} stroke="#b45309" strokeWidth={1.6} />
+      <rect x={cx - 5} y={cy + pl / 2} width={10} height={22} fill="#f59e0b" fillOpacity={0.5} stroke="#b45309" strokeWidth={1.6} />
 
       {/* Radiating slots */}
       <line x1={cx - pw / 2} y1={cy - pl / 2} x2={cx + pw / 2} y2={cy - pl / 2} stroke="#dc2626" strokeWidth={3} strokeDasharray="5 3" />
       <line x1={cx - pw / 2} y1={cy + pl / 2} x2={cx + pw / 2} y2={cy + pl / 2} stroke="#dc2626" strokeWidth={3} strokeDasharray="5 3" />
 
-      <DimensionLine x1={cx - pw / 2} y1={cy - pl / 2} x2={cx + pw / 2} y2={cy - pl / 2} label={`W=${W.toFixed(2)}λ`} offset={28} markerId={mId} />
-      <DimensionLine x1={cx + pw / 2} y1={cy - pl / 2} x2={cx + pw / 2} y2={cy + pl / 2} label={`L=${L.toFixed(2)}λ`} offset={-38} markerId={mId} />
+      <DimensionLine x1={cx - pw / 2} y1={cy - pl / 2} x2={cx + pw / 2} y2={cy - pl / 2} label={`W=${W.toFixed(2)}λ₀`} offset={28} markerId={mId} />
+      <DimensionLine x1={cx + pw / 2} y1={cy - pl / 2} x2={cx + pw / 2} y2={cy + pl / 2} label={`L=${L.toFixed(2)}λ₀`} offset={-38} markerId={mId} />
 
-      <CalloutBadge x={24} y={24} text={piano === 0 ? 'Piano E' : 'Piano H'} tone="indigo" />
+      {/* Side cross-section showing substrate thickness h */}
+      <g transform="translate(390, 0)">
+        <text x={72} y={96} textAnchor="middle" fontSize={10} fontWeight={700} fill="#475569">Sezione laterale</text>
+        <rect x={12} y={168} width={120} height={12} fill={`url(#${hatchId})`} stroke="#0f172a" strokeWidth={1.4} />
+        <rect x={12} y={168 - hPx} width={120} height={hPx} fill="#ecfdf5" stroke="#10b981" strokeWidth={1.4} />
+        <rect x={32} y={168 - hPx - 4} width={80} height={4} fill="#f59e0b" stroke="#b45309" strokeWidth={1.2} />
+        <DimensionLine x1={132} y1={168 - hPx} x2={132} y2={168} label={`h=${h.toFixed(3)}λ₀`} offset={-34} markerId={mId} />
+      </g>
+
+      <CalloutBadge x={24} y={24} text="Patch Rettangolare" tone="indigo" />
     </g>
   );
 }
