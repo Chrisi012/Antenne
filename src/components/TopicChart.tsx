@@ -1,0 +1,415 @@
+import { useMemo, useState } from 'react';
+import Plotly from 'plotly.js-dist-min';
+import createPlotlyComponent from 'react-plotly.js/factory';
+import type { Argomento } from '../types/antenna';
+import {
+  DB_FLOOR,
+  evaluateCartesian,
+  evaluatePolar,
+  evaluateSpherical3D,
+} from '../utils/mathEval';
+import {
+  evaluateEHGrid3D,
+  evaluateSphericalPattern3D,
+} from '../utils/pattern3d';
+
+const Plot = createPlotlyComponent(Plotly);
+
+interface TopicChartProps {
+  argomento: Argomento;
+  params: Record<string, number>;
+}
+
+type PolarScale = 'linear' | 'db';
+type PolarViewMode = 'polar_2d' | 'spherical_3d' | 'eh_surface_3d';
+
+const AXIS_LABELS: Record<string, string> = {
+  r: 'Distanza r',
+  theta: 'Angolo θ [rad]',
+  theta_1: 'Larghezza fascio θ₁ [rad]',
+  theta_a: 'Angolo antenna θₐ [rad]',
+  R_A: 'Resistenza d’antenna Rₐ [Ω]',
+  f: 'Frequenza f [MHz]',
+  L: 'Attenuazione L [dB]',
+  l_lambda: 'Lunghezza elettrica l / λ',
+  f_d: 'Rapporto focale f / D',
+  r_1_su_r: 'Posizione relativa r₁ / r',
+};
+
+function getAxisLabel(name: string): string {
+  return AXIS_LABELS[name] ?? name;
+}
+
+export function TopicChart({ argomento, params }: TopicChartProps) {
+  const [polarScale, setPolarScale] = useState<PolarScale>('linear');
+  const [polarViewMode, setPolarViewMode] = useState<PolarViewMode>('polar_2d');
+
+  const chartContent = useMemo(() => {
+    if (argomento.tipo_grafico === 'cartesiano_2d') {
+      const res = evaluateCartesian(argomento, params);
+      if (res.error) return { error: res.error };
+
+      return {
+        data: [
+          {
+            type: 'scatter',
+            mode: 'lines',
+            x: res.x,
+            y: res.y,
+            line: { color: '#4f46e5', width: 2.5 },
+            hovertemplate: `${argomento.asse_x.nome}: %{x:.4g}<br>Valore: %{y:.4g}<extra></extra>`,
+          },
+        ],
+        layout: {
+          autosize: true,
+          margin: { l: 64, r: 24, t: 24, b: 56 },
+          paper_bgcolor: 'transparent',
+          plot_bgcolor: '#ffffff',
+          xaxis: {
+            title: {
+              text: getAxisLabel(argomento.asse_x.nome),
+              font: { size: 13, color: '#334155' },
+            },
+            gridcolor: '#e2e8f0',
+            zerolinecolor: '#94a3b8',
+            tickfont: { size: 11, color: '#475569' },
+          },
+          yaxis: {
+            title: {
+              text: 'Valore calcolato',
+              font: { size: 13, color: '#334155' },
+            },
+            gridcolor: '#e2e8f0',
+            zerolinecolor: '#94a3b8',
+            tickfont: { size: 11, color: '#475569' },
+          },
+          hovermode: 'x unified',
+        },
+      };
+    }
+
+    if (argomento.tipo_grafico === 'polare_2d') {
+      if (polarViewMode === 'spherical_3d') {
+        const res = evaluateSphericalPattern3D(argomento, params);
+        return {
+          subtitle: `Lobo sferico 3D normalizzato (0–1) · ${res.planeSummary} · trascina per ruotare`,
+          data: [
+            {
+              type: 'surface',
+              x: res.x,
+              y: res.y,
+              z: res.z,
+              surfacecolor: res.r,
+              colorscale: 'Jet',
+              cmin: 0,
+              cmax: 1,
+              colorbar: {
+                title: { text: '|E| norm.', font: { size: 11 } },
+                thickness: 14,
+                len: 0.75,
+              },
+              hovertemplate:
+                'X: %{x:.3f}<br>Y: %{y:.3f}<br>Z: %{z:.3f}<br>|E|: %{surfacecolor:.3f}<extra></extra>',
+            },
+          ],
+          layout: {
+            autosize: true,
+            margin: { l: 0, r: 0, t: 16, b: 0 },
+            paper_bgcolor: 'transparent',
+            scene: {
+              aspectmode: 'data',
+              xaxis: {
+                title: { text: res.xAxisLabel, font: { size: 11 } },
+                gridcolor: '#e2e8f0',
+              },
+              yaxis: {
+                title: { text: res.yAxisLabel, font: { size: 11 } },
+                gridcolor: '#e2e8f0',
+              },
+              zaxis: {
+                title: { text: res.zAxisLabel, font: { size: 11 } },
+                gridcolor: '#e2e8f0',
+              },
+              camera: {
+                eye: { x: 1.5, y: 1.5, z: 1.15 },
+              },
+            },
+          },
+        };
+      }
+
+      if (polarViewMode === 'eh_surface_3d') {
+        const res = evaluateEHGrid3D(argomento, params);
+        return {
+          subtitle: `Superficie 3D E-H (ampiezza relativa 0–1 su griglia θ_H × θ_E, stile Balanis Fig. 13.10) · ${res.planeSummary}`,
+          data: [
+            {
+              type: 'surface',
+              x: res.thetaEDeg,
+              y: res.thetaHDeg,
+              z: res.amplitude,
+              surfacecolor: res.amplitude,
+              colorscale: 'Jet',
+              cmin: 0,
+              cmax: 1,
+              colorbar: {
+                title: { text: '|E| rel.', font: { size: 11 } },
+                thickness: 14,
+                len: 0.75,
+              },
+              hovertemplate:
+                'θ_E: %{x:.1f}°<br>θ_H: %{y:.1f}°<br>|E|: %{z:.3f}<extra></extra>',
+            },
+          ],
+          layout: {
+            autosize: true,
+            margin: { l: 0, r: 0, t: 16, b: 0 },
+            paper_bgcolor: 'transparent',
+            scene: {
+              aspectmode: 'manual',
+              aspectratio: { x: 1, y: 1, z: 0.75 },
+              xaxis: {
+                title: { text: res.eLabel, font: { size: 11 } },
+                gridcolor: '#e2e8f0',
+              },
+              yaxis: {
+                title: { text: res.hLabel, font: { size: 11 } },
+                gridcolor: '#e2e8f0',
+              },
+              zaxis: {
+                title: { text: 'Ampiezza relativa |E|', font: { size: 11 } },
+                range: [0, 1],
+                gridcolor: '#e2e8f0',
+              },
+              camera: {
+                eye: { x: 1.55, y: -1.55, z: 1.1 },
+              },
+            },
+          },
+        };
+      }
+
+      const res = evaluatePolar(argomento, params);
+      if (res.error) return { error: res.error };
+
+      const isDb = polarScale === 'db';
+      const rValues = isDb ? res.rDb : res.rLinear;
+
+      return {
+        data: [
+          {
+            type: 'scatterpolar',
+            mode: 'lines',
+            theta: res.thetaDeg,
+            r: rValues,
+            fill: 'toself',
+            fillcolor: 'rgba(79, 70, 229, 0.14)',
+            line: { color: '#4f46e5', width: 2.2 },
+            hovertemplate: isDb
+              ? 'θ: %{theta:.1f}°<br>Livello: %{r:.2f} dB<extra></extra>'
+              : 'θ: %{theta:.1f}°<br>Ampiezza: %{r:.4g}<extra></extra>',
+          },
+        ],
+        layout: {
+          autosize: true,
+          margin: { l: 48, r: 48, t: 36, b: 36 },
+          paper_bgcolor: 'transparent',
+          polar: {
+            bgcolor: '#ffffff',
+            angularaxis: {
+              direction: 'clockwise',
+              rotation: 90,
+              dtick: 30,
+              gridcolor: '#e2e8f0',
+              linecolor: '#cbd5e1',
+              tickfont: { size: 11, color: '#475569' },
+              ticksuffix: '°',
+            },
+            radialaxis: isDb
+              ? {
+                  range: [DB_FLOOR, 0],
+                  dtick: 10,
+                  ticksuffix: ' dB',
+                  gridcolor: '#e2e8f0',
+                  linecolor: '#cbd5e1',
+                  tickfont: { size: 10, color: '#475569' },
+                  angle: 45,
+                }
+              : {
+                  rangemode: 'tozero',
+                  gridcolor: '#e2e8f0',
+                  linecolor: '#cbd5e1',
+                  tickfont: { size: 10, color: '#475569' },
+                  angle: 45,
+                },
+          },
+        },
+      };
+    }
+
+    // sferico_3d
+    const res = evaluateSpherical3D(argomento, params);
+    if (res.error) return { error: res.error };
+
+    return {
+      data: [
+        {
+          type: 'surface',
+          x: res.x,
+          y: res.y,
+          z: res.z,
+          surfacecolor: res.r,
+          colorscale: 'Viridis',
+          colorbar: {
+            title: { text: 'Ampiezza', font: { size: 11 } },
+            thickness: 14,
+            len: 0.75,
+          },
+          hovertemplate:
+            'X: %{x:.3f}<br>Y: %{y:.3f}<br>Z: %{z:.3f}<extra></extra>',
+        },
+      ],
+      layout: {
+        autosize: true,
+        margin: { l: 0, r: 0, t: 16, b: 0 },
+        paper_bgcolor: 'transparent',
+        scene: {
+          aspectmode: 'data',
+          xaxis: { title: 'X', gridcolor: '#e2e8f0' },
+          yaxis: { title: 'Y', gridcolor: '#e2e8f0' },
+          zaxis: { title: 'Z', gridcolor: '#e2e8f0' },
+          camera: {
+            eye: { x: 1.45, y: 1.45, z: 1.1 },
+          },
+        },
+      },
+    };
+  }, [argomento, params, polarScale, polarViewMode]);
+
+  const plotKey =
+    argomento.tipo_grafico === 'polare_2d'
+      ? `${argomento.id}-polare-${polarViewMode}`
+      : `${argomento.id}-${argomento.tipo_grafico}`;
+
+  const subtitle = useMemo(() => {
+    if (argomento.tipo_grafico === 'cartesiano_2d') {
+      return `Grafico Cartesiano 2D (${argomento.asse_x.punti} punti)`;
+    }
+    if (argomento.tipo_grafico === 'polare_2d') {
+      if ('subtitle' in chartContent && chartContent.subtitle) {
+        return chartContent.subtitle;
+      }
+      return `Diagramma Polare 2D (angolo in gradi, ${argomento.asse_x.punti} punti)`;
+    }
+    return 'Superficie Sferica 3D interattiva (trascina per ruotare)';
+  }, [argomento, chartContent]);
+
+  return (
+    <section className="flex flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <h3 className="text-sm font-semibold text-slate-900">
+            Visualizzazione grafica
+          </h3>
+          <p className="text-xs text-slate-500">{subtitle}</p>
+        </div>
+
+        {argomento.tipo_grafico === 'polare_2d' && (
+          <div className="flex flex-wrap items-center gap-2">
+            <div
+              className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5"
+              role="group"
+              aria-label="Selettore modalità diagramma"
+            >
+              <button
+                type="button"
+                onClick={() => setPolarViewMode('polar_2d')}
+                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                  polarViewMode === 'polar_2d'
+                    ? 'bg-white text-indigo-700 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Taglio 2D Polare
+              </button>
+              <button
+                type="button"
+                onClick={() => setPolarViewMode('spherical_3d')}
+                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                  polarViewMode === 'spherical_3d'
+                    ? 'bg-white text-indigo-700 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Lobo Sferico 3D
+              </button>
+              <button
+                type="button"
+                onClick={() => setPolarViewMode('eh_surface_3d')}
+                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                  polarViewMode === 'eh_surface_3d'
+                    ? 'bg-white text-indigo-700 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Superficie 3D E-H
+              </button>
+            </div>
+
+            {polarViewMode === 'polar_2d' && (
+              <div
+                className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5"
+                role="group"
+                aria-label="Selettore scala polare"
+              >
+                <button
+                  type="button"
+                  onClick={() => setPolarScale('linear')}
+                  className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                    polarScale === 'linear'
+                      ? 'bg-white text-indigo-700 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Lineare
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPolarScale('db')}
+                  className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                    polarScale === 'db'
+                      ? 'bg-white text-indigo-700 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Logaritmica (dB)
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {'error' in chartContent && chartContent.error ? (
+        <div className="flex h-80 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+          Errore di valutazione della funzione: {chartContent.error}
+        </div>
+      ) : (
+        <div className="h-[420px] w-full sm:h-[480px]">
+          <Plot
+            key={plotKey}
+            data={chartContent.data ?? []}
+            layout={chartContent.layout ?? {}}
+            config={{
+              responsive: true,
+              displaylogo: false,
+              modeBarButtonsToRemove: ['lasso2d', 'select2d'],
+            }}
+            useResizeHandler
+            style={{ width: '100%', height: '100%' }}
+          />
+        </div>
+      )}
+    </section>
+  );
+}

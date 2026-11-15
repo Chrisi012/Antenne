@@ -1,0 +1,86 @@
+import { useEffect, useState } from 'react';
+import { BookOpen, Sigma } from 'lucide-react';
+import type { Argomento } from '../types/antenna';
+import { KatexFormula } from './KatexFormula';
+import { ParameterControls } from './ParameterControls';
+import { TopicChart } from './TopicChart';
+import { AntennaSchematic } from './AntennaSchematic';
+
+interface TopicViewProps {
+  moduleName: string;
+  argomento: Argomento;
+}
+
+function buildDefaults(argomento: Argomento): Record<string, number> {
+  const defaults: Record<string, number> = {};
+  for (const p of argomento.parametri ?? []) {
+    defaults[p.nome] = p.default;
+  }
+  return defaults;
+}
+
+export function TopicView({ moduleName, argomento }: TopicViewProps) {
+  const [params, setParams] = useState<Record<string, number>>(() =>
+    buildDefaults(argomento)
+  );
+
+  useEffect(() => {
+    setParams(buildDefaults(argomento));
+  }, [argomento]);
+
+  const handleParamChange = (name: string, value: number) => {
+    setParams((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleReset = () => {
+    setParams(buildDefaults(argomento));
+  };
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-6">
+      {/* Header & Explanation */}
+      <header className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
+        <div className="mb-1 text-xs font-semibold tracking-wider text-indigo-600 uppercase">
+          {moduleName}
+        </div>
+        <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+          {argomento.titolo}
+        </h2>
+
+        <div className="mt-4 flex items-start gap-2.5 text-sm leading-relaxed text-slate-700">
+          <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+          <p>{argomento.spiegazione}</p>
+        </div>
+
+        {/* Main Formula */}
+        {argomento.formula_latex && (
+          <div className="mt-5 rounded-lg border border-indigo-100 bg-indigo-50/50 px-4 py-3.5">
+            <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-indigo-700 uppercase">
+              <Sigma className="h-3.5 w-3.5" />
+              Formula principale
+            </div>
+            <div className="text-slate-900">
+              <KatexFormula latex={argomento.formula_latex} displayMode />
+            </div>
+          </div>
+        )}
+      </header>
+
+      {/* Chart + Controls Grid */}
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+        <div className="space-y-6 xl:col-span-8">
+          <AntennaSchematic argomento={argomento} params={params} />
+          <TopicChart argomento={argomento} params={params} />
+        </div>
+        <div className="xl:col-span-4">
+          <ParameterControls
+            parametri={argomento.parametri}
+            values={params}
+            onChange={handleParamChange}
+            onReset={handleReset}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}

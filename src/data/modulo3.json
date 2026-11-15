@@ -1,0 +1,241 @@
+{
+  "modulo": "3. Aperture, Riflettori e Microstriscia",
+  "argomenti": [
+    {
+      "id": "teorema_equivalenza_huygens",
+      "titolo": "Teorema di equivalenza e Sorgente di Huygens",
+      "spiegazione": "Per il Principio di Equivalenza dei Campi (Huygens), i campi E_o, H_o esterni a una superficie chiusa S possono essere calcolati annullando i campi interni (E_i = H_i = 0) e introducendo su S sorgenti elettriche e magnetiche equivalenti J_S = n x H_S ed M_S = E_S x n (oppure solo M_S = E_S x n ponendo un conduttore ideale sigma = inf su S). La sorgente elementare di Huygens è una porzione dx x dy di onda piana sul piano z = 0 con E_x = etaH_y, da cui J_S = -(E_x/eta)x e M_S = -E_x y. I contributi elettrici e magnetici si sommano formando un diagramma a cardioide f(theta) = (1 + cos(theta))/2 sia nel piano E (phi = 0°) sia nel piano H (phi = 90°). Il grafico polare mostra la combinazione normalizzata dei due contributi nel piano E.",
+      "formula_latex": "\\vec{J}_S = \\hat{n}\\times\\vec{H}_S, \\quad \\vec{M}_S = \\vec{E}S\\times\\hat{n}, \\quad f\\theta(\\theta,\\phi=0^\\circ) = \\frac{1 + \\cos\\theta}{2}",
+      "parametri": [
+        {
+          "nome": "w_J",
+          "simbolo_latex": "w_J",
+          "descrizione": "Peso della sorgente elettrica equivalente J_S (1 = onda piana)",
+          "unita": "adim",
+          "min": 0.0,
+          "max": 1.0,
+          "step": 0.1,
+          "default": 1.0
+        },
+        {
+          "nome": "w_M",
+          "simbolo_latex": "w_M",
+          "descrizione": "Peso della sorgente magnetica equivalente M_S (1 = onda piana)",
+          "unita": "adim",
+          "min": 0.0,
+          "max": 1.0,
+          "step": 0.1,
+          "default": 1.0
+        }
+      ],
+      "tipo_grafico": "polare_2d",
+      "asse_x": {
+        "nome": "theta",
+        "min": 0,
+        "max": 6.2831853,
+        "punti": 360
+      },
+      "funzione_js": "const { w_J, w_M } = params; const denom = w_J + w_M; if (denom <= 1e-6) return 0; return Math.abs(w_J * Math.cos(x) + w_M) / denom;"
+    },
+    {
+      "id": "apertura_rettangolare",
+      "titolo": "Apertura rettangolare su piano assorbente e su piano metallico",
+      "spiegazione": "Un'apertura rettangolare a x b su piano assorbente con campo uniforme (E_x, H_y) irradia il prodotto tra il diagramma della sorgente di Huygens (1 + cos(theta)) e il fattore di schiera 2D sinc(beta_xa/2)sinc(beta_yb/2), con direttività D = (4pi/lambda^2)ab (A_eff = A_geom = ab) e rapporto lobo principale/primo secondario di 13.5 dB. Su piano metallico (sigma = inf) con campo TE10 E_ycos(pix'/a), per il teorema delle immagini agiscono solo correnti magnetiche 2M_S nel semispazio anteriore (cos(theta) >= 0): il piano E (phi = pi/2) mantiene andamento sinc (SLL = 13.5 dB), mentre nel piano H (phi = 0) il profilo cosinusoidale abbassa il primo lobo secondario a 23.5 dB e porta A_eff = (8/pi^2)A_geom ~= 0.81A_geom. Il parametro config seleziona: 0 = piano assorbente (piano E), 1 = piano metallico (piano E), 2 = piano metallico (piano H).",
+      "formula_latex": "E_\\theta \\propto (1+\\cos\\theta)\\frac{\\sin(\\beta_x\\frac{a}{2})}{\\beta_x\\frac{a}{2}}\\frac{\\sin(\\beta_y\\frac{b}{2})}{\\beta_y\\frac{b}{2}}, \\quad D_{ass} = \\frac{4\\pi}{\\lambda^2}ab, \\quad D_{met} = \\frac{8}{\\pi^2}\\frac{4\\pi}{\\lambda^2}ab",
+      "parametri": [
+        {
+          "nome": "a_lambda",
+          "simbolo_latex": "a/\\lambda",
+          "descrizione": "Dimensione normalizzata dell'apertura lungo x",
+          "unita": "adim",
+          "min": 0.5,
+          "max": 6.0,
+          "step": 0.5,
+          "default": 3.0
+        },
+        {
+          "nome": "b_lambda",
+          "simbolo_latex": "b/\\lambda",
+          "descrizione": "Dimensione normalizzata dell'apertura lungo y",
+          "unita": "adim",
+          "min": 0.5,
+          "max": 6.0,
+          "step": 0.5,
+          "default": 2.0
+        },
+        {
+          "nome": "config",
+          "simbolo_latex": "\\text{Modo}",
+          "descrizione": "0 = Piano assorbente (E), 1 = Piano metallico (E), 2 = Piano metallico (H)",
+          "unita": "adim",
+          "min": 0,
+          "max": 2,
+          "step": 1,
+          "default": 0
+        }
+      ],
+      "tipo_grafico": "polare_2d",
+      "asse_x": {
+        "nome": "theta",
+        "min": 0,
+        "max": 6.2831853,
+        "punti": 360
+      },
+      "funzione_js": "const { a_lambda, b_lambda, config } = params; if (config < 0.5) { const u = Math.PI * a_lambda * Math.sin(x); const sinc = Math.abs(u) < 1e-6 ? 1.0 : Math.sin(u) / u; return 0.5 * (1 + Math.cos(x)) * Math.abs(sinc); } if (Math.cos(x) < 0) return 0; if (config < 1.5) { const u = Math.PI * b_lambda * Math.sin(x); const sinc = Math.abs(u) < 1e-6 ? 1.0 : Math.sin(u) / u; return Math.abs(sinc); } const u = Math.PI * a_lambda * Math.sin(x); const halfPi = Math.PI / 2; if (Math.abs(Math.abs(u) - halfPi) < 1e-5) return Math.abs(Math.cos(x)) * (Math.PI / 4); const val = (halfPi * halfPi * Math.cos(u)) / (u * u - halfPi * halfPi); return Math.abs(Math.cos(x) * val);"
+    },
+    {
+      "id": "antenna_a_tromba_guida",
+      "titolo": "Antenna a tromba e guida d'onda troncata",
+      "spiegazione": "Una guida d'onda rettangolare troncata si analizza in forma approssimata assumendo sull'apertura i campi imperturbati del modo TE10 (con impedenza Z_TE10 = eta/sqrt(1-(lambda/2a)^2)), oppure rigorosamente imponendo la continuità di H_tan con due funzioni di Green (interna ed esterna). Svasando la guida si ottengono trombe settoriali (piano E o H) e piramidali. Nella tromba settoriale H di apertura a_1 e lunghezza assiale rho_2, il fronte d'onda cilindrico introduce un errore di fase quadratico delta(x') ~= x'^2/(2rho_2). La direttività massima si raggiunge per a_1 ~= sqrt(3lambdarho_2) e b_1 = sqrt(2lambdarho_1), con guadagno della tromba piramidale G = (1/2)(4pi/lambda^2)a_1b_1 e G_Max = (2pi/lambda)rhosqrt(6). Il grafico polare calcola il diagramma nel piano H al variare di a_1/lambda e rho_2/lambda.",
+      "formula_latex": "\\delta(x') \\cong \\frac{(x')^2}{2\\rho_2}, \\quad a_1 \\cong \\sqrt{3\\lambda\\rho_2}, \\quad b_1 \\cong \\sqrt{2\\lambda\\rho_1}, \\quad G = \\frac{1}{2}\\frac{4\\pi}{\\lambda^2}a_1 b_1",
+      "parametri": [
+        {
+          "nome": "a1_lambda",
+          "simbolo_latex": "a_1/\\lambda",
+          "descrizione": "Apertura normalizzata della tromba nel piano H",
+          "unita": "adim",
+          "min": 1.0,
+          "max": 12.0,
+          "step": 0.5,
+          "default": 5.5
+        },
+        {
+          "nome": "rho2_lambda",
+          "simbolo_latex": "\\rho_2/\\lambda",
+          "descrizione": "Lunghezza assiale normalizzata della tromba (molto grande => guida piana)",
+          "unita": "adim",
+          "min": 2.0,
+          "max": 50.0,
+          "step": 1.0,
+          "default": 6.0
+        }
+      ],
+      "tipo_grafico": "polare_2d",
+      "asse_x": {
+        "nome": "theta",
+        "min": 0,
+        "max": 6.2831853,
+        "punti": 360
+      },
+      "funzione_js": "const { a1_lambda, rho2_lambda } = params; if (Math.cos(x) < 0) return 0; const steps = 28; const du = 1.0 / steps; const kPhase = (Math.PI * a1_lambda * a1_lambda) / Math.max(rho2_lambda, 0.1); const kSin = 2 * Math.PI * a1_lambda * Math.sin(x); let re = 0; let im = 0; for (let i = 0; i < steps; i++) { const u = -0.5 + (i + 0.5) * du; const w = Math.cos(Math.PI * u); const phi = kSin * u - kPhase * u * u; re += w * Math.cos(phi) * du; im += w * Math.sin(phi) * du; } return Math.cos(x) * (Math.PI / 2) * Math.sqrt(re * re + im * im);"
+    },
+    {
+      "id": "riflettore_piano_angolare",
+      "titolo": "Riflettore piano e riflettore angolare",
+      "spiegazione": "Un riflettore piano (alpha = 180°) o angolare (due piani conduttori a diedro con angolo alpha = pi/N) alimentato da un dipolo posto sulla bisettrice a distanza s dal vertice si analizza tramite il Metodo delle Immagini. Per alpha = 90° (N = 2) si generano 3 immagini di polarità alternata disposte su una circonferenza di raggio s attorno al vertice; in generale per alpha = pi/N si hanno 2N - 1 immagini. Sommando il campo del feed e delle immagini nella regione illuminata |phi| <= alpha/2 (e annullando dietro alle pareti) si ottiene il diagramma di radiazione. Il grafico polare mostra il diagramma normalizzato al variare di N (1 => piano 180°, 2 => 90°, 3 => 60°, 4 => 45°) e di s/lambda.",
+      "formula_latex": "\\alpha = \\frac{\\pi}{N}, \\quad AF(\\phi) = \\left|\\sum_{m=0}^{2N-1} (-1)^m e^{j\\beta s \\cos\\left(\\phi - \\frac{m\\pi}{N}\\right)}\\right| \\quad \\left(|\\phi| \\le \\frac{\\alpha}{2}\\right)",
+      "parametri": [
+        {
+          "nome": "N",
+          "simbolo_latex": "N",
+          "descrizione": "Ordine del riflettore (1 = piano 180°, 2 = 90°, 3 = 60°, 4 = 45°)",
+          "unita": "adim",
+          "min": 1,
+          "max": 4,
+          "step": 1,
+          "default": 2
+        },
+        {
+          "nome": "s_lambda",
+          "simbolo_latex": "s/\\lambda",
+          "descrizione": "Distanza normalizzata del feed dal vertice",
+          "unita": "adim",
+          "min": 0.1,
+          "max": 1.2,
+          "step": 0.05,
+          "default": 0.5
+        }
+      ],
+      "tipo_grafico": "polare_2d",
+      "asse_x": {
+        "nome": "theta",
+        "min": 0,
+        "max": 6.2831853,
+        "punti": 360
+      },
+      "funzione_js": "const { N, s_lambda } = params; const nInt = Math.max(1, Math.round(N)); const halfAlpha = Math.PI / (2 * nInt); const phi = Math.atan2(Math.sin(x), Math.cos(x)); if (Math.abs(phi) > halfAlpha) return 0; const evalAF = (ang) => { let re = 0; let im = 0; for (let m = 0; m < 2 * nInt; m++) { const sign = m % 2 === 0 ? 1 : -1; const arg = 2 * Math.PI * s_lambda * Math.cos(ang - (m * Math.PI) / nInt); re += sign * Math.cos(arg); im += sign * Math.sin(arg); } return Math.sqrt(re * re + im * im); }; let maxVal = 1e-6; for (let k = 0; k <= 40; k++) { const a = -halfAlpha + (2 * halfAlpha * k) / 40; const v = evalAF(a); if (v > maxVal) maxVal = v; } return evalAF(phi) / maxVal;"
+    },
+    {
+      "id": "riflettore_parabolico",
+      "titolo": "Riflettore parabolico (f/d, guadagno ed efficienza di apertura)",
+      "spiegazione": "Il paraboloide y^2 + z^2 = 4fx trasforma l'onda sferica di un feed nel fuoco F=(f,0,0) in un'onda piana sull'apertura di diametro d, con semiangolo di apertura cotg(theta_0/2) = 4(f/d). Il guadagno vale G = (4pi/lambda^2)A_eff = (pid/lambda)^2 * eta * exp(-(4pisigma/lambda)^2), dove sigma è la rugosità superficiale RMS e la larghezza del fascio è HPBW ~= 70°(lambda/d). L'efficienza di apertura eta dipende dal compromesso tra spillover (alto per f/d elevati) e taper efficiency (bassa per f/d ridotti): per un feed G_feeder(theta) = G_0cos^n(theta) il massimo (eta ~= 0.81) si ottiene intorno a f/d ~= 0.4-0.6. Il grafico mostra eta in funzione del rapporto f/d.",
+      "formula_latex": "\\operatorname{cotg}\\left(\\frac{\\theta_0}{2}\\right) = 4\\frac{f}{d}, \\quad G = \\left(\\frac{\\pi d}{\\lambda}\\right)^2 \\varepsilon_{ap} e^{-(4\\pi\\sigma/\\lambda)^2}, \\quad A_{eff} = \\eta A_{geom}",
+      "parametri": [
+        {
+          "nome": "n",
+          "simbolo_latex": "n",
+          "descrizione": "Esponente del diagramma del feed G_0cos^n(theta)",
+          "unita": "adim",
+          "min": 2,
+          "max": 8,
+          "step": 2,
+          "default": 2
+        },
+        {
+          "nome": "sigma_lambda",
+          "simbolo_latex": "\\sigma/\\lambda",
+          "descrizione": "Deviazione RMS superficiale normalizzata",
+          "unita": "adim",
+          "min": 0.0,
+          "max": 0.05,
+          "step": 0.005,
+          "default": 0.0
+        }
+      ],
+      "tipo_grafico": "cartesiano_2d",
+      "asse_x": {
+        "nome": "f_d",
+        "min": 0.15,
+        "max": 1.6,
+        "punti": 290
+      },
+      "funzione_js": "const { n, sigma_lambda } = params; if (x <= 0.05) return 0; const theta0 = 2 * Math.atan(1 / (4 * x)); const steps = 30; const dt = theta0 / steps; let integral = 0; for (let i = 0; i < steps; i++) { const th = (i + 0.5) * dt; integral += Math.pow(Math.cos(th), n / 2) * Math.tan(th / 2) * dt; } const cotHalf = 4 * x; const etaFeed = 2 * (n + 1) * cotHalf * cotHalf * integral * integral; const rough = Math.exp(-Math.pow(4 * Math.PI * sigma_lambda, 2)); return Math.min(1.0, etaFeed * rough);"
+    },
+    {
+      "id": "patch_microstriscia_rettangolare",
+      "titolo": "Antenna patch a microstriscia rettangolare",
+      "spiegazione": "Un'antenna patch rettangolare di dimensioni W x L su substrato dielettrico (spessore h << lambda, permittività eps_r) sopra un piano di massa si dimensiona con W = (v_0/(2f_r))sqrt(2/(eps_r+1)), costante efficace eps_reff = (eps_r+1)/2 + ((eps_r-1)/2)(1+12h/W)^(-1/2) e L = v_0/(2f_rsqrt(eps_reff)) - 2Delta_L. Nel modello a cavità (pareti PEC sopra/sotto, PMC sui 4 lati), il modo fondamentale TM_010 (con b = L > a) presenta due slot radianti in fase separate da L: sul piano E (phi = pi/2) il diagramma vale |cos(beta(L/2)*sin(theta))|, mentre sul piano H (phi = 0) vale |cos(theta)sinc(beta(W/2)*sin(theta))|. L'impedenza d'ingresso si adatta variando la posizione della sonda coassiale o della linea incassata (inset y_0). Il grafico polare mostra il diagramma nel piano E (piano = 0) o H (piano = 1).",
+      "formula_latex": "W = \\frac{v_0}{2f_r}\\sqrt{\\frac{2}{\\varepsilon_r + 1}}, \\quad L = \\frac{1}{2f_r\\sqrt{\\varepsilon_{reff}\\mu_0\\varepsilon_0}} - 2\\Delta L, \\quad f_\\phi(\\theta) = \\cos\\theta\\frac{\\sin\\left(\\beta\\sin\\theta\\frac{W}{2}\\right)}{\\beta\\sin\\theta\\frac{W}{2}}",
+      "parametri": [
+        {
+          "nome": "W_lambda",
+          "simbolo_latex": "W/\\lambda_0",
+          "descrizione": "Larghezza normalizzata del patch nel piano H",
+          "unita": "adim",
+          "min": 0.2,
+          "max": 1.5,
+          "step": 0.05,
+          "default": 0.4
+        },
+        {
+          "nome": "L_lambda",
+          "simbolo_latex": "L/\\lambda_0",
+          "descrizione": "Lunghezza risonante normalizzata del patch ( 1/(2*sqrt(eps_reff)))",
+          "unita": "adim",
+          "min": 0.15,
+          "max": 0.8,
+          "step": 0.05,
+          "default": 0.3
+        },
+        {
+          "nome": "piano",
+          "simbolo_latex": "\\text{Piano}",
+          "descrizione": "Piano principale: 0 = Piano E (y-z), 1 = Piano H (x-z)",
+          "unita": "adim",
+          "min": 0,
+          "max": 1,
+          "step": 1,
+          "default": 1
+        }
+      ],
+      "tipo_grafico": "polare_2d",
+      "asse_x": {
+        "nome": "theta",
+        "min": 0,
+        "max": 6.2831853,
+        "punti": 360
+      },
+      "funzione_js": "const { W_lambda, L_lambda, piano } = params; if (Math.cos(x) < 0) return 0; if (piano < 0.5) return Math.abs(Math.cos(Math.PI * L_lambda * Math.sin(x))); const u = Math.PI * W_lambda * Math.sin(x); const sinc = Math.abs(u) < 1e-6 ? 1.0 : Math.sin(u) / u; return Math.abs(Math.cos(x) * sinc);"
+    }
+  ]
+}

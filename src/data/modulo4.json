@@ -1,0 +1,179 @@
+{
+  "modulo": "4. Propagazione",
+  "argomenti": [
+    {
+      "id": "propagazione_troposferica_raggio_equivalente",
+      "titolo": "Propagazione troposferica, raggio terrestre equivalente e profilo del collegamento",
+      "spiegazione": "In atmosfera standard ITU-R l'indice di rifrazione decresce con la quota h secondo n(h) = 1 + 28910^-6 * exp(-1.3610^-4 * h), da cui dn/dh|{h=0} = -3.9310^-8 m^-1. Dalla legge dell'iconale (nabla S = ns) la curvatura del raggio per propagazione quasi orizzontale (theta ~= pi/2) è 1/rho ~= -dn/dh, cioè rho ~= 25500 km ~= 4R_0 (con R_0 = 6370 km). Per lavorare con raggi rettilinei si adotta il raggio terrestre equivalente 1/R_eq = 1/R_0 - 1/rho, con fattore di curvatura troposferico k = R_eq/R_0 = rho/(rho - R_0) (k = 4/3 in condizioni standard, k_min = 2/3 in condizioni sub-standard). La distanza dell'orizzonte radio è r_hor ~= sqrt(2hR_0k), mentre l'abbassamento dal piano tangente a distanza r vale h_t = r^2 / (2kR_0). Il grafico mostra h_t [m] in funzione della distanza r [km].",
+      "formula_latex": "R{eq} = k R_0, \\quad k = \\frac{\\rho}{\\rho - R_0}, \\quad r_{hor} \\cong \\sqrt{2 h R_0 k}, \\quad h_t = \\frac{r^2}{2 k R_0}",
+      "parametri": [
+        {
+          "nome": "k",
+          "simbolo_latex": "k",
+          "descrizione": "Fattore di curvatura troposferico (2/3 sub-standard, 4/3 standard)",
+          "unita": "adim",
+          "min": 0.5,
+          "max": 2.5,
+          "step": 0.05,
+          "default": 1.33
+        },
+        {
+          "nome": "R_0",
+          "simbolo_latex": "R_0",
+          "descrizione": "Raggio terrestre reale",
+          "unita": "km",
+          "min": 6000,
+          "max": 6500,
+          "step": 10,
+          "default": 6370
+        }
+      ],
+      "tipo_grafico": "cartesiano_2d",
+      "asse_x": {
+        "nome": "r",
+        "min": 0,
+        "max": 60,
+        "punti": 300
+      },
+      "funzione_js": "const { k, R_0 } = params; const denom = 2 * k * R_0; if (denom <= 1e-6) return 0; return (1000 * x * x) / denom;"
+    },
+    {
+      "id": "diffrazione_ellissoidi_fresnel",
+      "titolo": "Diffrazione ed Ellissoidi di Fresnel",
+      "spiegazione": "La diffrazione dovuta a un ostacolo tra Tx e Rx si valuta tramite gli integrali di Fresnel C(v) e S(v) (e la spirale di Cornu): per ostacolo radente (u_0 = 0 => v_0 = 0) il campo si dimezza (|E/E_0| = 0.5, -6 dB). Il luogo dei punti P_k con differenza di cammino T P_k + P_k R = r_1 + r_2 + k*(lambda/2) forma il k-esimo ellissoide di Fresnel di fuochi T e R, il cui raggio trasverso vale rho_k = sqrt(klambdar_1r_2/(r_1 + r_2)) = rho_1sqrt(k), massimo a metà tratta (r_1 = r_2 = r/2) dove rho_1M = sqrt(lambdar/4). Per garantire la visibilità radio senza attenuazione apprezzabile da diffrazione occorre che nessun ostacolo invada il primo ellissoide (u/rho_1 < -1). Il grafico mostra rho_k [m] lungo la posizione normalizzata r_1/r della tratta.",
+      "formula_latex": "\\rho_k = \\sqrt{k\\lambda\\frac{r_1 r_2}{r_1 + r_2}} = \\rho_1\\sqrt{k}, \\quad \\rho_{1M} = \\sqrt{\\lambda\\frac{r}{4}}",
+      "parametri": [
+        {
+          "nome": "k",
+          "simbolo_latex": "k",
+          "descrizione": "Ordine dell'ellissoide di Fresnel",
+          "unita": "adim",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "default": 1
+        },
+        {
+          "nome": "lambda",
+          "simbolo_latex": "\\lambda",
+          "descrizione": "Lunghezza d'onda del collegamento",
+          "unita": "m",
+          "min": 0.01,
+          "max": 0.3,
+          "step": 0.01,
+          "default": 0.03
+        },
+        {
+          "nome": "r",
+          "simbolo_latex": "r",
+          "descrizione": "Lunghezza totale della tratta T-R",
+          "unita": "km",
+          "min": 1,
+          "max": 100,
+          "step": 1,
+          "default": 40
+        }
+      ],
+      "tipo_grafico": "cartesiano_2d",
+      "asse_x": {
+        "nome": "r_1_su_r",
+        "min": 0,
+        "max": 1,
+        "punti": 300
+      },
+      "funzione_js": "const { k, lambda, r } = params; const prod = x * (1 - x); if (prod <= 0 || k <= 0 || lambda <= 0 || r <= 0) return 0; return Math.sqrt(k * lambda * (r * 1000) * prod);"
+    },
+    {
+      "id": "riflessione_suolo_modello_due_raggi",
+      "titolo": "Riflessione da suolo piano e conduttore (Modello a due raggi)",
+      "spiegazione": "In presenza di un suolo piano ideale (coefficiente di riflessione rho = -1, sfasamento pi), il campo al ricevitore risulta dalla sovrapposizione del raggio diretto (percorso r_d) e del raggio riflesso dall'immagine del trasmettitore (percorso r_r). Nell'approssimazione r >> h_t, h_r si ha r_d ~= r_r ~= r in ampiezza, mentre la differenza di cammino per la fase vale |Delta_r| = 2h_th_r/r. Il modulo del campo totale vale |E_theta^tot| = 2|E_theta^d||sin(betaDelta_r/2)|, oscillando tra 0 (interferenza distruttiva) e 2*|E_theta^d| (interferenza costruttiva). Il grafico mostra il rapporto normalizzato |E_theta^tot| / |E_theta^d| in funzione della distanza r [m].",
+      "formula_latex": "\\Delta r = 2\\frac{h_t h_r}{r}, \\quad |E_{\\theta\\,\\text{tot}}| = 2|E_{\\theta d}|\\left|\\sin\\left(\\frac{\\beta\\Delta r}{2}\\right)\\right|, \\quad 0 \\le \\frac{|E_{\\theta\\,\\text{tot}}|}{|E_{\\theta d}|} \\le 2",
+      "parametri": [
+        {
+          "nome": "h_t",
+          "simbolo_latex": "h_t",
+          "descrizione": "Altezza dell'antenna trasmittente dal suolo",
+          "unita": "m",
+          "min": 2,
+          "max": 50,
+          "step": 2,
+          "default": 20
+        },
+        {
+          "nome": "h_r",
+          "simbolo_latex": "h_r",
+          "descrizione": "Altezza dell'antenna ricevente dal suolo",
+          "unita": "m",
+          "min": 1,
+          "max": 20,
+          "step": 0.5,
+          "default": 2
+        },
+        {
+          "nome": "lambda",
+          "simbolo_latex": "\\lambda",
+          "descrizione": "Lunghezza d'onda",
+          "unita": "m",
+          "min": 0.05,
+          "max": 1.0,
+          "step": 0.05,
+          "default": 0.3
+        }
+      ],
+      "tipo_grafico": "cartesiano_2d",
+      "asse_x": {
+        "nome": "r",
+        "min": 50,
+        "max": 2000,
+        "punti": 400
+      },
+      "funzione_js": "const { h_t, h_r, lambda } = params; if (x <= 0 || lambda <= 0) return 0; const arg = (2 * Math.PI * h_t * h_r) / (lambda * x); return 2 * Math.abs(Math.sin(arg));"
+    },
+    {
+      "id": "multipath_path_loss_urbano",
+      "titolo": "Propagazione multipath e attenuazione in ambiente urbano",
+      "spiegazione": "In ambiente urbano complesso la propagazione avviene per cammini multipli (segnale diretto, riflesso dagli edifici, diffratto dai tetti, diffuso e guidato nei canyon stradali), generando figure di interferenza stazionaria e un'ampia dispersione angolare attorno al terminale utente. Rispetto allo spazio libero (Friis: W_R2 = W_T1*(lambda/(4pir))^2G_1G_2, in cui il path loss cresce con pendenza ~20log10(r)), le misure in condizioni NLOS urbane mostrano un'attenuazione proporzionale a r^4 (pendenza ~40log10(r)), cui si somma la perdita di penetrazione negli edifici crescente con la frequenza. Il grafico mostra l'attenuazione di tratta [dB] in funzione della distanza r [m].",
+      "formula_latex": "W_{R2} = W_{T1}\\left(\\frac{\\lambda}{4\\pi r}\\right)^2 G_1 G_2, \\quad PL_{FS} \\sim 20\\log_{10} r, \\quad PL_{NLOS} \\sim 40\\log_{10} r",
+      "parametri": [
+        {
+          "nome": "lambda",
+          "simbolo_latex": "\\lambda",
+          "descrizione": "Lunghezza d'onda del segnale",
+          "unita": "m",
+          "min": 0.01,
+          "max": 0.5,
+          "step": 0.01,
+          "default": 0.33
+        },
+        {
+          "nome": "esponente",
+          "simbolo_latex": "\\gamma",
+          "descrizione": "Fattore di pendenza del path loss (2 = spazio libero 20log10(r), 4 = urbano NLOS 40log10(r))",
+          "unita": "adim",
+          "min": 2.0,
+          "max": 4.5,
+          "step": 0.5,
+          "default": 4.0
+        },
+        {
+          "nome": "L_pen",
+          "simbolo_latex": "L_{pen}",
+          "descrizione": "Perdita aggiuntiva di penetrazione nell'edificio",
+          "unita": "dB",
+          "min": 0,
+          "max": 50,
+          "step": 5,
+          "default": 0
+        }
+      ],
+      "tipo_grafico": "cartesiano_2d",
+      "asse_x": {
+        "nome": "r",
+        "min": 100,
+        "max": 10000,
+        "punti": 300
+      },
+      "funzione_js": "const { lambda, esponente, L_pen } = params; if (x <= 0 || lambda <= 0) return 0; const r0 = 100; const pl0 = 20 * Math.log10((4 * Math.PI * r0) / lambda); return pl0 + 10 * esponente * Math.log10(x / r0) + L_pen;"
+    }
+  ]
+}

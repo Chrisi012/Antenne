@@ -1,0 +1,343 @@
+{
+  "modulo": "1. Generalità sulle antenne",
+  "argomenti": [
+    {
+      "id": "regioni_di_campo",
+      "titolo": "Regioni di campo (Fresnel e Fraunhofer)",
+      "spiegazione": "Lo spazio attorno a un'antenna di dimensione massima d è suddiviso in regione di campo vicino reattivo (predominano i componenti 1/r^2 e 1/r^3), regione di campo vicino radiativo o di Fresnel (R1 \\= 0.62sqrt(d^3/lambda) <= r < 2d^2/lambda, in cui predominano i termini 1/r ma la distribuzione angolare dipende dalla distanza) e regione di campo lontano o di Fraunhofer (r >= 2d^2/lambda, dove la distribuzione angolare è indipendente da r). Nella regione di Fraunhofer l'errore di fase quadratico Delta<E_theta = betad^2/(16r) risulta inferiore a pi/16 rad (< 12°, ovvero 11.25°) e l'errore di ampiezza inferiore a 0.17 dB. Il grafico mostra l'andamento dell'errore di fase in gradi in funzione della distanza r.",
+      "formula_latex": "r \\ge \\frac{2d^2}{\\lambda}, \\quad \\Delta\\langle E_\\theta = \\frac{\\beta d^2}{16r} < 12^\\circ, \\quad R_1 = 0.62\\sqrt{\\frac{d^3}{\\lambda}}",
+      "parametri": [
+        {
+          "nome": "d",
+          "simbolo_latex": "d",
+          "descrizione": "Dimensione massima dell'antenna",
+          "unita": "m",
+          "min": 0.1,
+          "max": 5.0,
+          "step": 0.1,
+          "default": 1.0
+        },
+        {
+          "nome": "lambda",
+          "simbolo_latex": "\\lambda",
+          "descrizione": "Lunghezza d'onda",
+          "unita": "m",
+          "min": 0.01,
+          "max": 1.0,
+          "step": 0.01,
+          "default": 0.1
+        }
+      ],
+      "tipo_grafico": "cartesiano_2d",
+      "asse_x": {
+        "nome": "r",
+        "min": 1.0,
+        "max": 40.0,
+        "punti": 300
+      },
+      "funzione_js": "const { d, lambda } = params; if (x <= 0 || lambda <= 0) return 0; const beta = (2 * Math.PI) / lambda; const errRad = (beta * d * d) / (16 * x); return (errRad * 180) / Math.PI;"
+    },
+    {
+      "id": "diagramma_e_intensita_radiazione",
+      "titolo": "Diagramma di radiazione e Intensità di radiazione",
+      "spiegazione": "Il diagramma di radiazione rappresenta le proprietà radiative dell'antenna in campo lontano in funzione delle coordinate angolari (theta, phi), tramite il vettore di radiazione normalizzato f(theta,phi) = E_inf(theta,phi)/(|E_inf(theta_0,phi_0)| e^(-jbetar)). A partire dal vettore di Poynting medio P = (1/2) Re(E x H) [W/m^2], l'intensità di radiazione Phi(theta,phi) = r^2 * P(r,theta,phi) [W/sr] esprime la potenza irradiata per unità di angolo solido. Per un dipolo elementare lungo z, Phi(theta,phi) = (eta/2)(betaIdl/(4pi))^2 * sin^2(theta). Il grafico polare mostra l'intensità di radiazione Phi(theta) [W/sr] nel piano E.",
+      "formula_latex": "\\Phi(\\theta,\\phi) = \\frac{dW_r}{d\\Omega} = r^2 P(r,\\theta,\\phi) = \\frac{\\eta}{2}\\left(\\frac{\\beta I\\,dl}{4\\pi}\\right)^2 \\sin^2\\theta",
+      "parametri": [
+        {
+          "nome": "I",
+          "simbolo_latex": "I",
+          "descrizione": "Ampiezza della corrente sul dipolo elementare",
+          "unita": "A",
+          "min": 0.1,
+          "max": 5.0,
+          "step": 0.1,
+          "default": 1.0
+        },
+        {
+          "nome": "dl_lambda",
+          "simbolo_latex": "dl/\\lambda",
+          "descrizione": "Lunghezza elettrica del dipolo elementare",
+          "unita": "adim",
+          "min": 0.01,
+          "max": 0.1,
+          "step": 0.005,
+          "default": 0.05
+        }
+      ],
+      "tipo_grafico": "polare_2d",
+      "asse_x": {
+        "nome": "theta",
+        "min": 0,
+        "max": 6.2831853,
+        "punti": 360
+      },
+      "funzione_js": "const { I, dl_lambda } = params; const eta = 120 * Math.PI; const k = (I * dl_lambda) / 2; const phiMax = (eta / 2) * k * k; const s = Math.sin(x); return phiMax * s * s;"
+    },
+    {
+      "id": "direttivita_guadagno_efficienza",
+      "titolo": "Direttività, guadagno, efficienza e formula approssimata",
+      "spiegazione": "Il guadagno direttivo g_D(theta,phi) = Phi(theta,phi)/Phi_av rapporta l'intensità di radiazione a quella media Phi_av = W_r/(4pi); il suo massimo è la direttività D = |P(r,theta_max,phi_max)| / (W_r/(4pir^2)). Il guadagno G = eta * D tiene conto dell'efficienza di antenna eta = W_r/(W_r + W_loss) <= 1. Trascurando i lobi secondari e assumendo densità uniforme nel lobo principale di larghezze a metà potenza theta_1 e theta_2 [rad] su due piani ortogonali, vale la formula approssimata D ~= 4pi/(theta_1theta_2). Il grafico mostra il guadagno G in funzione di theta_1.",
+      "formula_latex": "D \\cong \\frac{P_{max}}{P_{av}} = \\frac{4\\pi}{\\theta_1\\theta_2}, \\quad G = \\eta D = \\frac{W_r}{W_r + W_{loss}} D",
+      "parametri": [
+        {
+          "nome": "theta_2",
+          "simbolo_latex": "\\theta_2",
+          "descrizione": "Larghezza del fascio a metà potenza nel piano ortogonale",
+          "unita": "rad",
+          "min": 0.05,
+          "max": 2.0,
+          "step": 0.05,
+          "default": 0.23
+        },
+        {
+          "nome": "eta",
+          "simbolo_latex": "\\eta",
+          "descrizione": "Efficienza dell'antenna",
+          "unita": "adim",
+          "min": 0.1,
+          "max": 1.0,
+          "step": 0.05,
+          "default": 1.0
+        }
+      ],
+      "tipo_grafico": "cartesiano_2d",
+      "asse_x": {
+        "nome": "theta_1",
+        "min": 0.1,
+        "max": 2.5,
+        "punti": 300
+      },
+      "funzione_js": "const { theta_2, eta } = params; const denom = x * theta_2; if (denom <= 1e-6) return 0; return eta * ((4 * Math.PI) / denom);"
+    },
+    {
+      "id": "polarizzazione_e_plf",
+      "titolo": "Polarizzazione e Polarization Loss Factor (PLF)",
+      "spiegazione": "La polarizzazione è la curva descritta nel tempo dall'estremo del vettore campo elettrico istantaneo e(z,t) = E_x0cos(omegat - betaz) a_x + E_y0cos(omegat - betaz + phi) a_y (lineare per phi = 0, circolare per E_x0 = E_y0 e phi = +-pi/2, ellittica in generale). Il disadattamento di polarizzazione tra onda incidente (versore rho_w) e antenna ricevente (versore rho_a) riduce la potenza ricevuta secondo il fattore di perdita di polarizzazione PLF = |rho_w . rho_a|^2. Il grafico mostra il PLF per un'antenna lineare orientata all'angolo theta_a rispetto all'asse x.",
+      "formula_latex": "PLF = |\\hat{\\rho}w \\cdot \\hat{\\rho}a|^2 = \\frac{|\\vec{l}e \\cdot \\vec{E}{inc}|^2}{|\\vec{l}e|^2 |\\vec{E}{inc}|^2}",
+      "parametri": [
+        {
+          "nome": "E_x0",
+          "simbolo_latex": "E{x0}",
+          "descrizione": "Ampiezza della componente lungo x dell'onda incidente",
+          "unita": "V/m",
+          "min": 0.0,
+          "max": 2.0,
+          "step": 0.1,
+          "default": 1.0
+        },
+        {
+          "nome": "E_y0",
+          "simbolo_latex": "E{y0}",
+          "descrizione": "Ampiezza della componente lungo y dell'onda incidente",
+          "unita": "V/m",
+          "min": 0.0,
+          "max": 2.0,
+          "step": 0.1,
+          "default": 0.0
+        },
+        {
+          "nome": "phi",
+          "simbolo_latex": "\\phi",
+          "descrizione": "Sfasamento tra le componenti E_y ed E_x",
+          "unita": "rad",
+          "min": -3.14,
+          "max": 3.14,
+          "step": 0.157,
+          "default": 1.57
+        }
+      ],
+      "tipo_grafico": "cartesiano_2d",
+      "asse_x": {
+        "nome": "theta_a",
+        "min": 0,
+        "max": 3.1415927,
+        "punti": 360
+      },
+      "funzione_js": "const { E_x0, E_y0, phi } = params; const normSq = E_x0 * E_x0 + E_y0 * E_y0; if (normSq <= 1e-12) return 1; const c = Math.cos(x); const s = Math.sin(x); const num = E_x0 * E_x0 * c * c + E_y0 * E_y0 * s * s + 2 * E_x0 * E_y0 * Math.cos(phi) * s * c; return num / normSq;"
+    },
+    {
+      "id": "impedenza_e_adattamento",
+      "titolo": "Impedenza di antenna e adattamento",
+      "spiegazione": "L'impedenza ai morsetti dell'antenna è Z_A = V_A/I_A = R_A + jX_A = R_r + R_l + jX_A, dove R_r è la resistenza di radiazione (W_r = 0.5R_r*|I_A|^2), R_l quella di perdita e X_A la reattanza. Il massimo trasferimento di potenza avviene in adattamento coniugato (Z_A = Z_g* in Tx, Z_A = Z_L* in Rx). Su una linea di impedenza caratteristica Z_0 (tipicamente 50 Ohm), il coefficiente di riflessione è Gamma = (Z_A - Z_0)/(Z_A + Z_0), il VSWR = (1+|Gamma|)/(1-|Gamma|) e il Return Loss RL = 10log10(|Gamma|^2), con adattamento accettabile per RL < -10 dB (|Gamma| < 1/3, VSWR < 2). Il grafico mostra il Return Loss RL [dB] al variare di R_A.",
+      "formula_latex": "Z_A = R_r + R_l + jX_A, \\quad \\Gamma = \\frac{Z_A - Z_0}{Z_A + Z_0}, \\quad RL = 10\\log_{10}|\\Gamma|^2",
+      "parametri": [
+        {
+          "nome": "X_A",
+          "simbolo_latex": "X_A",
+          "descrizione": "Reattanza dell'antenna",
+          "unita": "\\Omega",
+          "min": -100,
+          "max": 100,
+          "step": 5,
+          "default": 0
+        },
+        {
+          "nome": "Z_0",
+          "simbolo_latex": "Z_0",
+          "descrizione": "Impedenza caratteristica della linea di trasmissione",
+          "unita": "\\Omega",
+          "min": 25,
+          "max": 100,
+          "step": 5,
+          "default": 50
+        }
+      ],
+      "tipo_grafico": "cartesiano_2d",
+      "asse_x": {
+        "nome": "R_A",
+        "min": 5,
+        "max": 200,
+        "punti": 390
+      },
+      "funzione_js": "const { X_A, Z_0 } = params; const numSq = (x - Z_0) * (x - Z_0) + X_A * X_A; const denSq = (x + Z_0) * (x + Z_0) + X_A * X_A; if (denSq <= 1e-12) return 0; const gammaSq = Math.max(numSq / denSq, 1e-6); return 10 * Math.log10(gammaSq);"
+    },
+    {
+      "id": "lunghezza_area_efficace_antenna_factor",
+      "titolo": "Lunghezza efficace, Area efficace e Antenna Factor",
+      "spiegazione": "La lunghezza efficace vettoriale l_e(theta,phi) lega il campo irradiato alla corrente d'ingresso in trasmissione e determina la tensione a circuito aperto V_oc = E^i . l_eff in ricezione (uguali per reciprocità). L'area efficace A_eff = W_{r,max}/|P| soddisfa per ogni antenna la relazione universale D/A_eff \\= 4pi/lambda^2 (per antenne ad apertura A_eff = etaA_geom). L'Antenna Factor AF = |E|/|V_L| [m^-1] converte la tensione su carico V_L in campo incidente: per carico adattato Z_L e guadagno G vale AF = (f/c)sqrt(4pieta/(Z_LG)). Il grafico riporta AF [dBm^-1] in funzione della frequenza f [MHz].",
+      "formula_latex": "\\frac{D}{A_{eff}} = \\frac{4\\pi}{\\lambda^2}, \\quad V_{oc} = \\vec{E}^i \\cdot \\vec{l}_{eff}, \\quad AF = \\frac{|E|}{|V_L|} \\; [m^{-1}]",
+      "parametri": [
+        {
+          "nome": "G",
+          "simbolo_latex": "G",
+          "descrizione": "Guadagno dell'antenna (scala lineare)",
+          "unita": "adim",
+          "min": 1.0,
+          "max": 20.0,
+          "step": 0.5,
+          "default": 1.65
+        },
+        {
+          "nome": "Z_L",
+          "simbolo_latex": "Z_L",
+          "descrizione": "Resistenza di carico dello strumento di misura",
+          "unita": "\\Omega",
+          "min": 25,
+          "max": 100,
+          "step": 5,
+          "default": 50
+        }
+      ],
+      "tipo_grafico": "cartesiano_2d",
+      "asse_x": {
+        "nome": "f",
+        "min": 20,
+        "max": 200,
+        "punti": 360
+      },
+      "funzione_js": "const { G, Z_L } = params; const c = 3e8; const eta = 120 * Math.PI; if (G <= 0 || Z_L <= 0 || x <= 0) return 0; const af = ((x * 1e6) / c) * Math.sqrt((4 * Math.PI * eta) / (Z_L * G)); return 20 * Math.log10(Math.max(af, 1e-12));"
+    },
+    {
+      "id": "equazione_di_friis",
+      "titolo": "Equazione di trasmissione di Friis",
+      "spiegazione": "In condizioni di campo lontano (r > 2d^2/lambda), adattamento ai carichi, adattamento in polarizzazione e perdite trascurabili, la densità di potenza incidente sull'antenna ricevente è P_2 = W_T1G_1/(4pir^2). Moltiplicando per l'area efficace A_eff2 = G_2lambda^2/(4pi) si ottiene l'equazione di Friis per la potenza ricevuta W_R2 = W_T1(lambda/(4pir))^2 * G_1G_2. Il grafico mostra la potenza ricevuta W_R2 espressa in dBm in funzione della distanza r.",
+      "formula_latex": "W_{R2} = W_{T1} \\left(\\frac{\\lambda}{4\\pi r}\\right)^2 G_1 G_2",
+      "parametri": [
+        {
+          "nome": "W_T1",
+          "simbolo_latex": "W_{T1}",
+          "descrizione": "Potenza trasmessa",
+          "unita": "W",
+          "min": 0.1,
+          "max": 50.0,
+          "step": 0.5,
+          "default": 1.0
+        },
+        {
+          "nome": "lambda",
+          "simbolo_latex": "\\lambda",
+          "descrizione": "Lunghezza d'onda",
+          "unita": "m",
+          "min": 0.01,
+          "max": 1.0,
+          "step": 0.01,
+          "default": 0.15
+        },
+        {
+          "nome": "G_1",
+          "simbolo_latex": "G_1",
+          "descrizione": "Guadagno antenna trasmittente (lineare)",
+          "unita": "adim",
+          "min": 1.0,
+          "max": 100.0,
+          "step": 1.0,
+          "default": 10.0
+        },
+        {
+          "nome": "G_2",
+          "simbolo_latex": "G_2",
+          "descrizione": "Guadagno antenna ricevente (lineare)",
+          "unita": "adim",
+          "min": 1.0,
+          "max": 100.0,
+          "step": 1.0,
+          "default": 10.0
+        }
+      ],
+      "tipo_grafico": "cartesiano_2d",
+      "asse_x": {
+        "nome": "r",
+        "min": 10,
+        "max": 1000,
+        "punti": 300
+      },
+      "funzione_js": "const { W_T1, lambda, G_1, G_2 } = params; if (x <= 0 || lambda <= 0 || W_T1 <= 0 || G_1 <= 0 || G_2 <= 0) return -150; const wr2 = W_T1 * Math.pow(lambda / (4 * Math.PI * x), 2) * G_1 * G_2; return 10 * Math.log10(Math.max(wr2 * 1000, 1e-15));"
+    },
+    {
+      "id": "temperatura_rumore_antenna",
+      "titolo": "Temperatura di rumore di antenna",
+      "spiegazione": "Il rumore ambientale captato dal diagramma di radiazione è descritto dalla temperatura di antenna T_A = (1/(4pi)) int D(theta,phi)alpha(theta,phi)T(theta,phi)sin(theta)dtheta dphi ~= sum_k p_kT_k. Includendo le perdite ohmiche dell'antenna (efficienza eta) alla temperatura fisica T_0 si ottiene la temperatura efficace T_Aeff = T_Aeta + T_0(1-eta). Dopo una linea di trasmissione lunga L con attenuazione alpha [Np/m] a temperatura T_0, la temperatura di antenna alla porta del ricevitore vale T_a = T_Aeffe^(-2alphaL) + T_0(1 - e^(-2alphaL)), e la potenza totale di rumore del sistema è P_s = k*(T_a + T_r)*Delta_f. Il grafico mostra T_a [K] in funzione della lunghezza L della linea.",
+      "formula_latex": "T_{Aeff} = T_A\\eta + T_0(1-\\eta), \\quad T_a = T_{Aeff}e^{-2\\alpha L} + T_0\\left(1 - e^{-2\\alpha L}\\right)",
+      "parametri": [
+        {
+          "nome": "T_A",
+          "simbolo_latex": "T_A",
+          "descrizione": "Temperatura di antenna dovuta al rumore ambientale",
+          "unita": "K",
+          "min": 5,
+          "max": 300,
+          "step": 5,
+          "default": 48
+        },
+        {
+          "nome": "eta",
+          "simbolo_latex": "\\eta",
+          "descrizione": "Efficienza ohmica dell'antenna",
+          "unita": "adim",
+          "min": 0.1,
+          "max": 1.0,
+          "step": 0.05,
+          "default": 1.0
+        },
+        {
+          "nome": "T_0",
+          "simbolo_latex": "T_0",
+          "descrizione": "Temperatura fisica dell'antenna e della linea di trasmissione",
+          "unita": "K",
+          "min": 200,
+          "max": 350,
+          "step": 5,
+          "default": 300
+        },
+        {
+          "nome": "alpha",
+          "simbolo_latex": "\\alpha",
+          "descrizione": "Coefficiente di attenuazione della linea",
+          "unita": "Np/m",
+          "min": 0.0,
+          "max": 0.1,
+          "step": 0.005,
+          "default": 0.015
+        }
+      ],
+      "tipo_grafico": "cartesiano_2d",
+      "asse_x": {
+        "nome": "L",
+        "min": 0,
+        "max": 100,
+        "punti": 300
+      },
+      "funzione_js": "const { T_A, eta, T_0, alpha } = params; const tAeff = T_A * eta + T_0 * (1 - eta); const att = Math.exp(-2 * alpha * Math.max(0, x)); return tAeff * att + T_0 * (1 - att);"
+    }
+  ]
+}

@@ -1,0 +1,375 @@
+{
+  "modulo": "2. Antenne Filiformi e a Schiera",
+  "argomenti": [
+    {
+      "id": "antenna_corta",
+      "titolo": "Antenna corta",
+      "spiegazione": "Un'antenna filiforme di lunghezza totale 2L elettricamente corta (betaL << 1) presenta una distribuzione di corrente approssimabile come triangolare I(z) = I_msin(beta*(L-|z|)) ~= I_0*(1 - |z|/L). Nell'approssimazione di campo lontano (Fraunhofer, r > 2*(2L)^2/lambda e betazcos(theta) << 1), il campo irradiato è E_theta = jeta/(2lambda)(e^(-jbetar)/r)sin(theta)I_0L, pari alla metà di quello di un dipolo hertziano di lunghezza dl = 2L. La potenza irradiata vale W_r \\= 40pi^2(L/lambda)^2I_0^2, la resistenza di radiazione R_rad \\= 80pi^2*(L/lambda)^2, la direttività D = 1.5, la lunghezza efficace l_eff = L e l'area efficace A_eff = 3lambda^2/(8pi). Il grafico polare mostra l'ampiezza normalizzata |rE_theta| [V].",
+      "formula_latex": "I(z) \\cong I_0\\left(1 - \\frac{|z|}{L}\\right), \\quad E_\\theta = j\\eta\\frac{I_0 L}{2\\lambda}\\frac{e^{-j\\beta r}}{r}\\sin\\theta, \\quad R_{rad} = 80\\pi^2\\left(\\frac{L}{\\lambda}\\right)^2",
+      "parametri": [
+        {
+          "nome": "L_lambda",
+          "simbolo_latex": "L/\\lambda",
+          "descrizione": "Semilunghezza elettrica del dipolo corto (L << lambda/(2pi))",
+          "unita": "adim",
+          "min": 0.01,
+          "max": 0.1,
+          "step": 0.005,
+          "default": 0.05
+        },
+        {
+          "nome": "I_0",
+          "simbolo_latex": "I_0",
+          "descrizione": "Corrente ai morsetti d'ingresso",
+          "unita": "A",
+          "min": 0.1,
+          "max": 5.0,
+          "step": 0.1,
+          "default": 1.0
+        }
+      ],
+      "tipo_grafico": "polare_2d",
+      "asse_x": {
+        "nome": "theta",
+        "min": 0,
+        "max": 6.2831853,
+        "punti": 360
+      },
+      "funzione_js": "const { L_lambda, I_0 } = params; return 60 * Math.PI * I_0 * L_lambda * Math.abs(Math.sin(x));"
+    },
+    {
+      "id": "dipolo_lunghezza_finita",
+      "titolo": "Dipolo di lunghezza finita",
+      "spiegazione": "Per un dipolo filiforme di lunghezza totale l = 2L alimentato al centro, la distribuzione approssimata di corrente è sinusoidale I(z) ~= I_0sin(beta(L - |z|)). Integrando i contributi elementari lungo z si ottiene il diagramma di radiazione f_theta(theta) = |cos(betaLcos(theta)) - cos(betaL)| / |(1 - cos(betaL))sin(theta)|, con betaL = pi*(l/lambda). Al crescere di l/lambda il fascio principale si stringe (per l = lambda la resistenza di radiazione sale a ~2000 Ohm) e oltre l/lambda > 1 compaiono lobi secondari prominenti (es. l = 3lambda/2). Il grafico polare mostra f_theta(theta) al variare di l/lambda.",
+      "formula_latex": "I(z) \\cong I_0\\sin\\beta(L-|z|), \\quad f_\\theta(\\theta) = \\frac{\\cos(\\beta L\\cos\\theta) - \\cos(\\beta L)}{(1 - \\cos(\\beta L))\\sin\\theta}",
+      "parametri": [
+        {
+          "nome": "l_lambda",
+          "simbolo_latex": "l/\\lambda",
+          "descrizione": "Lunghezza totale normalizzata (l = 2L)",
+          "unita": "adim",
+          "min": 0.1,
+          "max": 2.5,
+          "step": 0.05,
+          "default": 1.5
+        }
+      ],
+      "tipo_grafico": "polare_2d",
+      "asse_x": {
+        "nome": "theta",
+        "min": 0,
+        "max": 6.2831853,
+        "punti": 360
+      },
+      "funzione_js": "const { l_lambda } = params; const s = Math.sin(x); if (Math.abs(s) < 1e-6) return 0; const betaL = Math.PI * l_lambda; const norm = 1 - Math.cos(betaL); const num = Math.cos(betaL * Math.cos(x)) - Math.cos(betaL); if (Math.abs(norm) < 1e-5) return Math.abs(num / (2 * s)); return Math.abs(num / (norm * s));"
+    },
+    {
+      "id": "dipolo_mezzonda_monopolo_quarto",
+      "titolo": "Dipolo a mezz'onda e Monopolo a quarto d'onda",
+      "spiegazione": "Nel dipolo a mezz'onda (2L = lambda/2, betaL = pi/2) la corrente è I(z) = I_0cos(betaz) e il diagramma di radiazione vale f(theta) = |cos((pi/2)cos(theta))/sin(theta)|, con W_r = 0.609360I_0^2, R_rad ~= 73 Ohm, D = 1.65, l_eff = lambda/pi e A_eff ~= lambda^2/8. Per il monopolo a quarto d'onda (L = lambda/4) su piano conduttore ideale (PEC), il Principio delle Immagini stabilisce che nel semispazio superiore (cos(theta) >= 0) il campo coincide con quello del dipolo immagine a mezz'onda, mentre la potenza irradiata e la resistenza di radiazione si dimezzano: R_rad = 36.5 Ohm (con direttività raddoppiata D = 3.3). Il parametro piano_massa seleziona il dipolo (0) o il monopolo su PEC (1).",
+      "formula_latex": "f(\\theta) = \\frac{\\cos\\left(\\frac{\\pi}{2}\\cos\\theta\\right)}{\\sin\\theta}, \\quad R_{rad}(\\lambda/2) \\cong 73\\,\\Omega, \\quad R_{rad}(\\lambda/4) = \\frac{1}{2}R_{rad}(\\lambda/2) = 36.5\\,\\Omega",
+      "parametri": [
+        {
+          "nome": "piano_massa",
+          "simbolo_latex": "\\text{PEC}",
+          "descrizione": "Configurazione: 0 = dipolo lambda/2, 1 = monopolo lambda/4 su piano conduttore",
+          "unita": "adim",
+          "min": 0,
+          "max": 1,
+          "step": 1,
+          "default": 0
+        }
+      ],
+      "tipo_grafico": "polare_2d",
+      "asse_x": {
+        "nome": "theta",
+        "min": 0,
+        "max": 6.2831853,
+        "punti": 360
+      },
+      "funzione_js": "const { piano_massa } = params; if (piano_massa >= 0.5 && Math.cos(x) < 0) return 0; const s = Math.sin(x); if (Math.abs(s) < 1e-6) return 0; return Math.abs(Math.cos((Math.PI / 2) * Math.cos(x)) / s);"
+    },
+    {
+      "id": "impedenza_ingresso_dipolo",
+      "titolo": "Impedenza d'ingresso Za (metodo della f.e.m. indotta)",
+      "spiegazione": "La distribuzione di corrente sinusoidale è adeguata per E, H, W_r e R_rad ma non direttamente per l'impedenza d'ingresso Z_a = R_a + jX_a (che richiede l'equazione integrale di Hallén o metodi variazionali). Applicando il teorema di reciprocità alla superficie cilindrica di raggio a << lambda si ottiene la formula stazionaria della f.e.m. indotta Z_A = -1/I(0)^2 * int E_z(a,z)I(z)dz = 1/I(0)^2 * int int G(z,z')I(z')I(z)dz dz'. Per l = lambda/2 si ha Z_A ~= 73 + j42.5 Ohm, mentre in prossimità di l = lambda si osserva un picco ad alta impedenza (antirisonanza). Il grafico mostra R_a (componente = 0) o X_a (componente = 1) in Ohm in funzione di l/lambda.",
+      "formula_latex": "Z_A = -\\frac{1}{I(0)^2}\\int_{-L}^{L} E_z(a,z)I(z)\\,dz = \\frac{1}{I(0)^2}\\int_{-L}^{L}\\int_{-L}^{L} G(z,z')I(z')I(z)\\,dz\\,dz'",
+      "parametri": [
+        {
+          "nome": "a_lambda",
+          "simbolo_latex": "a/\\lambda",
+          "descrizione": "Raggio normalizzato del conduttore cilindrico",
+          "unita": "adim",
+          "min": 0.001,
+          "max": 0.01,
+          "step": 0.001,
+          "default": 0.005
+        },
+        {
+          "nome": "componente",
+          "simbolo_latex": "\\text{Re/Im}",
+          "descrizione": "Componente da visualizzare: 0 = Resistenza Ra, 1 = Reattanza Xa",
+          "unita": "adim",
+          "min": 0,
+          "max": 1,
+          "step": 1,
+          "default": 0
+        }
+      ],
+      "tipo_grafico": "cartesiano_2d",
+      "asse_x": {
+        "nome": "l_lambda",
+        "min": 0.1,
+        "max": 1.6,
+        "punti": 300
+      },
+      "funzione_js": "const { a_lambda, componente } = params; const l = Math.max(x, 0.05); const kl = 2 * Math.PI * l; const si = (u) => { let s = 0; const n = 40; const dt = u / n; for (let i = 0; i < n; i++) { const t = (i + 0.5) * dt; s += (t < 1e-8 ? 1 : Math.sin(t) / t) * dt; } return s; }; const cin = (u) => { let s = 0; const n = 40; const dt = u / n; for (let i = 0; i < n; i++) { const t = (i + 0.5) * dt; s += (t < 1e-8 ? 0 : (1 - Math.cos(t)) / t) * dt; } return s; }; const s2 = Math.pow(Math.sin(kl / 2), 2); const denom = Math.max(s2, 0.08); if (componente < 0.5) { const rr = 60 * (cin(kl) + 0.5 * Math.sin(kl) * (si(2 * kl) - 2 * si(kl)) + 0.5 * Math.cos(kl) * (2 * cin(kl) - cin(2 * kl))); return rr / denom; } else { const argA = (4 * Math.PI * a_lambda * a_lambda) / l; const logTerm = 2 * Math.log(Math.max(l / (2 * a_lambda), 1.1)); const xm = 30 * (2 * si(kl) + Math.cos(kl) * (2 * si(kl) - si(2 * kl)) - Math.sin(kl) * (logTerm - 2 * cin(kl) + cin(2 * kl) + cin(argA))); return xm / denom; }"
+    },
+    {
+      "id": "dipolo_ripiegato",
+      "titolo": "Dipolo ripiegato",
+      "spiegazione": "Il dipolo ripiegato è costituito da due dipoli chiusi a mezz'onda (2L = lambda/2) posti a distanza d << lambda. Scomponendo la corrente nei modi di linea di trasmissione I_u(z) (non radiante) e di antenna I_b(z) (equiversi sui due bracci), si ottiene un campo doppio E_theta(ripiegato) = 2E_theta(lambda/2), medesimo diagramma f_theta(theta), medesima direttività e area efficace, ma potenza irradiata quadrupla W_r = 4W_r(lambda/2). Di conseguenza la resistenza di radiazione si trasforma con rapporto 4: R_r = 4 * 73 = 292 Ohm (o N^273 Ohm per N conduttori). Il grafico polare mostra l'ampiezza relativa del campo |E_theta| rispetto al dipolo semplice.",
+      "formula_latex": "E_\\theta(\\text{ripiegato}) = 2E_\\theta(\\lambda/2), \\quad W_r = 4W_r(\\lambda/2), \\quad R_r = 4\\,R_r(\\lambda/2) = 292\\,\\Omega",
+      "parametri": [
+        {
+          "nome": "n_conduttori",
+          "simbolo_latex": "N_c",
+          "descrizione": "Numero di conduttori paralleli (1 = dipolo semplice, 2 = dipolo ripiegato standard)",
+          "unita": "adim",
+          "min": 1,
+          "max": 3,
+          "step": 1,
+          "default": 2
+        }
+      ],
+      "tipo_grafico": "polare_2d",
+      "asse_x": {
+        "nome": "theta",
+        "min": 0,
+        "max": 6.2831853,
+        "punti": 360
+      },
+      "funzione_js": "const { n_conduttori } = params; const s = Math.sin(x); if (Math.abs(s) < 1e-6) return 0; return n_conduttori * Math.abs(Math.cos((Math.PI / 2) * Math.cos(x)) / s);"
+    },
+    {
+      "id": "antenna_onda_progressiva_rombica",
+      "titolo": "Antenna a onda progressiva e Antenna rombica",
+      "spiegazione": "L'antenna a onda progressiva (TWA) è un filo di lunghezza L chiuso su un carico adattato R = Z_0 in modo da eliminare l'onda riflessa, con distribuzione di corrente I(z) = I_0e^(-jbetaz). Il diagramma di radiazione vale f_theta(theta) = sin(theta)|e^(jbetaL(cos(theta)-1)) - 1| / |cos(theta)-1|, con lobo principale inclinato verso il carico alla direzione cos(theta_M) = 1 - 0.371*(lambda/L) (approssimata 1 - lambda/(2L)) e primi nulli a cos(theta_n) = 1 - n*(lambda/L). L'antenna rombica combina quattro bracci TWA disposti a rombo e chiusi su R = Z_0 per allineare i lobi principali in avanti. Il grafico polare mostra il diagramma normalizzato della TWA al variare di L/lambda.",
+      "formula_latex": "f_\\theta(\\theta) = \\sin\\theta\\left|\\frac{e^{j\\beta L(\\cos\\theta - 1)} - 1}{\\cos\\theta - 1}\\right|, \\quad \\cos\\theta_M = 1 - 0.371\\frac{\\lambda}{L}",
+      "parametri": [
+        {
+          "nome": "L_lambda",
+          "simbolo_latex": "L/\\lambda",
+          "descrizione": "Lunghezza elettrica dell'antenna a onda progressiva",
+          "unita": "adim",
+          "min": 1.0,
+          "max": 10.0,
+          "step": 0.5,
+          "default": 6.0
+        }
+      ],
+      "tipo_grafico": "polare_2d",
+      "asse_x": {
+        "nome": "theta",
+        "min": 0,
+        "max": 6.2831853,
+        "punti": 360
+      },
+      "funzione_js": "const { L_lambda } = params; const cMinus1 = Math.cos(x) - 1; if (Math.abs(cMinus1) < 1e-6) return 0; const num = 2 * Math.abs(Math.sin(x)) * Math.abs(Math.sin(Math.PI * L_lambda * cMinus1)); const norm = 4.265 * Math.sqrt(Math.max(L_lambda, 0.5)); return num / (Math.abs(cMinus1) * norm);"
+    },
+    {
+      "id": "schiera_due_elementi_moltiplicazione",
+      "titolo": "Schiera a due elementi e Principio di moltiplicazione dei diagrammi",
+      "spiegazione": "Una schiera di due dipoli identici spaziati di d lungo l'asse x e alimentati con correnti I_0 e I_0' = kI_0e^(jalpha) produce nel piano x-z (phi = 0) il campo totale E_theta = [jeta/(2lambda)I_0dl(e^(-jbetar)/r)sin(theta)] * [1 + ke^(jalpha)e^(jbetadsin(theta))]. Ciò illustra il Principio di Moltiplicazione dei Diagrammi: E(totale) = [E(singolo elemento nel punto di riferimento)] x [Fattore di Schiera]. Il grafico polare mostra l'ampiezza normalizzata nel piano x-z al variare di k, alpha e d/lambda.",
+      "formula_latex": "\\mathbf{E}(\\text{totale}) = [\\mathbf{E}(\\text{singolo elemento})] \\times [\\text{Array Factor}], \\quad AF = \\left|1 + k e^{j\\alpha} e^{j\\beta d \\sin\\theta\\cos\\phi}\\right|",
+      "parametri": [
+        {
+          "nome": "k",
+          "simbolo_latex": "k",
+          "descrizione": "Rapporto tra le ampiezze delle correnti (k = |I_0'| / |I_0|)",
+          "unita": "adim",
+          "min": 0.0,
+          "max": 1.0,
+          "step": 0.1,
+          "default": 1.0
+        },
+        {
+          "nome": "d_lambda",
+          "simbolo_latex": "d/\\lambda",
+          "descrizione": "Distanza normalizzata tra i due elementi",
+          "unita": "adim",
+          "min": 0.1,
+          "max": 1.5,
+          "step": 0.05,
+          "default": 0.5
+        },
+        {
+          "nome": "alpha",
+          "simbolo_latex": "\\alpha",
+          "descrizione": "Sfasamento relativo tra le correnti",
+          "unita": "rad",
+          "min": -3.1416,
+          "max": 3.1416,
+          "step": 0.157,
+          "default": 0.0
+        }
+      ],
+      "tipo_grafico": "polare_2d",
+      "asse_x": {
+        "nome": "theta",
+        "min": 0,
+        "max": 6.2831853,
+        "punti": 360
+      },
+      "funzione_js": "const { k, d_lambda, alpha } = params; const elem = Math.abs(Math.sin(x)); const psi = alpha + 2 * Math.PI * d_lambda * Math.sin(x); const af = Math.sqrt(1 + k * k + 2 * k * Math.cos(psi)); return (elem * af) / (1 + k);"
+    },
+    {
+      "id": "schiera_lineare_uniforme",
+      "titolo": "Schiere lineari uniformi (Broadside ed End-fire)",
+      "spiegazione": "Una schiera lineare uniforme di N elementi isotropi spaziati di d con sfasamento progressivo alpha presenta fattore di schiera normalizzato AF = |sin(Npsi/2) / (Nsin(psi/2))|, dove psi = betadcos(theta) + alpha. Il massimo principale è a psi = 0 (theta_0 = arccos(-alpha/(betad))): per alpha = 0 si ha il caso broadside (radiazione perpendicolare, theta = pi/2, D ~= 2Nd/lambda), mentre per alpha = -betad si ha il caso end-fire (radiazione lungo l'asse, theta = 0, D ~= 4Nd/lambda). Per d >= lambda compaiono lobi di grating nella regione visibile.",
+      "formula_latex": "AF = \\left|\\frac{\\sin\\left(N\\frac{\\psi}{2}\\right)}{\\sin\\left(\\frac{\\psi}{2}\\right)}\\right|, \\quad \\psi = \\beta d\\cos\\theta + \\alpha",
+      "parametri": [
+        {
+          "nome": "N",
+          "simbolo_latex": "N",
+          "descrizione": "Numero di elementi della schiera",
+          "unita": "adim",
+          "min": 2,
+          "max": 16,
+          "step": 1,
+          "default": 4
+        },
+        {
+          "nome": "d_lambda",
+          "simbolo_latex": "d/\\lambda",
+          "descrizione": "Spaziatura normalizzata tra gli elementi",
+          "unita": "adim",
+          "min": 0.1,
+          "max": 1.5,
+          "step": 0.05,
+          "default": 0.5
+        },
+        {
+          "nome": "alpha",
+          "simbolo_latex": "\\alpha",
+          "descrizione": "Sfasamento progressivo tra elementi adiacenti (0 = broadside, -betad = end-fire)",
+          "unita": "rad",
+          "min": -3.1416,
+          "max": 3.1416,
+          "step": 0.157,
+          "default": 0.0
+        }
+      ],
+      "tipo_grafico": "polare_2d",
+      "asse_x": {
+        "nome": "theta",
+        "min": 0,
+        "max": 6.2831853,
+        "punti": 360
+      },
+      "funzione_js": "const { N, d_lambda, alpha } = params; const psi = 2 * Math.PI * d_lambda * Math.cos(x) + alpha; const halfPsi = psi / 2; const denom = Math.sin(halfPsi); if (Math.abs(denom) < 1e-6) return 1.0; return Math.abs(Math.sin(N * halfPsi) / (N * denom));"
+    },
+    {
+      "id": "schiera_binomiale_tchebyscheff",
+      "titolo": "Schiera binomiale e Sintesi con polinomi di Tchebyscheff",
+      "spiegazione": "Nella schiera binomiale a n elementi le correnti seguono il triangolo di Tartaglia (|E| = |(1 + e^(jpsi))^(n-1)|), eliminando i lobi secondari se d < lambda/2 (D ~= 1.7sqrt(n)). La sintesi di Dolph-Tchebyscheff risolve il problema ottimo di minimizzare la larghezza del lobo principale fissato il rapporto b tra lobo principale e lobi secondari (tutti di pari livello): posto m = n - 1, T_m(x_0) = b => x_0 = cosh(acosh(b)/m) e x = x_0cos(psi/2). Per b molto grande il diagramma tende a quello binomiale. Il grafico polare mostra |T_m(x_0cos(psi/2))|/b in funzione di theta.",
+      "formula_latex": "|E_{bin}| = \\left|(1 + e^{j\\psi})^{n-1}\\right|, \\quad x = x_0\\cos\\left(\\frac{\\psi}{2}\\right), \\quad x_0 = \\cosh\\left(\\frac{\\cosh^{-1} b}{n-1}\\right)",
+      "parametri": [
+        {
+          "nome": "n",
+          "simbolo_latex": "n",
+          "descrizione": "Numero di elementi della schiera",
+          "unita": "adim",
+          "min": 2,
+          "max": 10,
+          "step": 1,
+          "default": 4
+        },
+        {
+          "nome": "d_lambda",
+          "simbolo_latex": "d/\\lambda",
+          "descrizione": "Spaziatura normalizzata (broadside)",
+          "unita": "adim",
+          "min": 0.25,
+          "max": 1.0,
+          "step": 0.05,
+          "default": 0.5
+        },
+        {
+          "nome": "b",
+          "simbolo_latex": "b",
+          "descrizione": "Rapporto di ampiezza tra lobo principale e lobi secondari (b=9 => SLL=-19.1 dB)",
+          "unita": "adim",
+          "min": 2.0,
+          "max": 50.0,
+          "step": 1.0,
+          "default": 9.0
+        }
+      ],
+      "tipo_grafico": "polare_2d",
+      "asse_x": {
+        "nome": "theta",
+        "min": 0,
+        "max": 6.2831853,
+        "punti": 360
+      },
+      "funzione_js": "const { n, d_lambda, b } = params; const m = Math.max(1, Math.round(n) - 1); const bSafe = Math.max(b, 1.0001); const x0 = Math.cosh(Math.acosh(bSafe) / m); const psi = 2 * Math.PI * d_lambda * Math.cos(x); const u = x0 * Math.cos(psi / 2); let tPrev = 1; let tCurr = u; if (m === 1) tCurr = u; else { for (let k = 1; k < m; k++) { const tNext = 2 * u * tCurr - tPrev; tPrev = tCurr; tCurr = tNext; } } return Math.abs(tCurr) / bSafe;"
+    },
+    {
+      "id": "schelkunoff_fourier_schiere_2d",
+      "titolo": "Polinomio di Schelkunoff, Sintesi di Fourier e Schiere 2D",
+      "spiegazione": "Nel metodo di Schelkunoff, posto z = e^(jpsi), il fattore di schiera è un polinomio |E| = |(z-z_1)...(z-z_{n-1})| i cui zeri producono nulli di radiazione se |z_k|=1 e la fase cade nella regione visibile Delta_psi = 2betad. Nella sintesi di Fourier (n = 2m+1, simmetria centrale, d = lambda/2), i coefficienti di corrente corrispondono alla serie di Fourier troncata della funzione di diagramma desiderata F(psi). Estendendo a una griglia planare rettangolare M x N sul piano x-y, il fattore di schiera normalizzato è il prodotto dei fattori lungo x e y: (AF)_n = [sin(Mpsi_x/2)/(Msin(psi_x/2))] * [sin(Npsi_y/2)/(N*sin(psi_y/2))]. Il grafico polare mostra |(AF)_n| al variare di theta nel piano di taglio phi.",
+      "formula_latex": "(AF)n = \\left[\\frac{1}{M}\\frac{\\sin\\left(\\frac{M}{2}\\psi_x\\right)}{\\sin\\left(\\frac{\\psi_x}{2}\\right)}\\right]\\left[\\frac{1}{N}\\frac{\\sin\\left(\\frac{N}{2}\\psi_y\\right)}{\\sin\\left(\\frac{\\psi_y}{2}\\right)}\\right], \\quad |E|=\\left|\\prod{k=1}^{n-1}(z-z_k)\\right|",
+      "parametri": [
+        {
+          "nome": "M",
+          "simbolo_latex": "M",
+          "descrizione": "Numero di elementi lungo l'asse x",
+          "unita": "adim",
+          "min": 1,
+          "max": 10,
+          "step": 1,
+          "default": 4
+        },
+        {
+          "nome": "N",
+          "simbolo_latex": "N",
+          "descrizione": "Numero di elementi lungo l'asse y",
+          "unita": "adim",
+          "min": 1,
+          "max": 10,
+          "step": 1,
+          "default": 4
+        },
+        {
+          "nome": "d_lambda",
+          "simbolo_latex": "d/\\lambda",
+          "descrizione": "Spaziatura normalizzata della griglia (d_x = d_y = d)",
+          "unita": "adim",
+          "min": 0.25,
+          "max": 1.0,
+          "step": 0.05,
+          "default": 0.5
+        },
+        {
+          "nome": "phi",
+          "simbolo_latex": "\\phi",
+          "descrizione": "Angolo azimutale del piano di taglio",
+          "unita": "rad",
+          "min": 0.0,
+          "max": 1.5708,
+          "step": 0.157,
+          "default": 0.7854
+        }
+      ],
+      "tipo_grafico": "polare_2d",
+      "asse_x": {
+        "nome": "theta",
+        "min": 0,
+        "max": 6.2831853,
+        "punti": 360
+      },
+      "funzione_js": "const { M, N, d_lambda, phi } = params; const psix = 2 * Math.PI * d_lambda * Math.sin(x) * Math.cos(phi); const psiy = 2 * Math.PI * d_lambda * Math.sin(x) * Math.sin(phi); const dx = Math.sin(psix / 2); const dy = Math.sin(psiy / 2); const fx = Math.abs(dx) < 1e-6 ? 1.0 : Math.abs(Math.sin((M * psix) / 2) / (M * dx)); const fy = Math.abs(dy) < 1e-6 ? 1.0 : Math.abs(Math.sin((N * psiy) / 2) / (N * dy)); return fx * fy;"
+    }
+  ]
+}
