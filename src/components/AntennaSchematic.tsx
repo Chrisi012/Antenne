@@ -1046,7 +1046,7 @@ function SchematicAperturaRettangolare(arg: Argomento, params: Record<string, nu
 
 function SchematicTromba(arg: Argomento, params: Record<string, number>, mId: string) {
   const a1 = val(params, arg, 'a1_lambda', 5.5);
-  const b = val(params, arg, 'b_lambda', 4.0);
+  const b = val(params, arg, 'b_lambda', 0.25);
   const rho2 = val(params, arg, 'rho2_lambda', 6.0);
   const rho1 = val(params, arg, 'rho1_lambda', 6.0);
 

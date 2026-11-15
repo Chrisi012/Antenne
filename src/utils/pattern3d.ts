@@ -305,7 +305,7 @@ function eval3DPoint(
     case 'antenna_a_tromba_guida': {
       if (cosT < 0) return 0;
       const a1 = params.a1_lambda ?? 5.5;
-      const b1 = params.b_lambda ?? 4.0;
+      const b1 = params.b_lambda ?? 0.25;
       const rho2 = params.rho2_lambda ?? 6.0;
       const rho1 = params.rho1_lambda ?? 6.0;
       const fH = hornIntegral(a1, rho2, sinT * cosP, true);
