@@ -1373,6 +1373,611 @@ function SchematicMultipathUrbano(arg: Argomento, params: Record<string, number>
 }
 
 /* ============================================================================
+ * MODULE 2 / 3 / 5 NEW SCHEMATICS
+ * ========================================================================== */
+
+function SchematicSpiraCircolare(arg: Argomento, params: Record<string, number>, mId: string) {
+  const a = val(params, arg, 'a_lambda', 0.15);
+  const I0 = val(params, arg, 'I0', 1.0);
+
+  const cx = 290;
+  const cy = 156;
+  const rx = clamp(42 + a * 78, 46, 150);
+  const ry = rx * 0.44;
+  const strokeW = clamp(2.0 + Math.log10(1 + I0) * 1.4, 2.0, 4.2);
+  const mLen = clamp(64 + a * 26, 68, 108);
+
+  return (
+    <g>
+      {/* Coordinate axes */}
+      <line x1={cx - rx - 38} y1={cy} x2={cx + rx + 42} y2={cy} stroke="#cbd5e1" strokeWidth={1} strokeDasharray="4 3" />
+      <line x1={cx} y1={cy + ry + 32} x2={cx} y2={cy - mLen - 16} stroke="#cbd5e1" strokeWidth={1} strokeDasharray="4 3" />
+
+      {/* Tilted circular loop in x-y plane */}
+      <ellipse
+        cx={cx}
+        cy={cy}
+        rx={rx}
+        ry={ry}
+        fill="#eef2ff"
+        fillOpacity={0.35}
+        stroke="#0f172a"
+        strokeWidth={strokeW}
+      />
+
+      {/* Feed terminals on left side */}
+      <rect x={cx - rx - 5} y={cy - 7} width={10} height={14} fill="#ffffff" />
+      <FeedTerminals x={cx - rx} y={cy} />
+
+      {/* Current direction arrow I0 along front arc */}
+      <path
+        d={`M ${cx - rx * 0.38} ${cy + ry * 0.92} Q ${cx} ${cy + ry * 1.06} ${cx + rx * 0.42} ${cy + ry * 0.90}`}
+        fill="none"
+        stroke="#dc2626"
+        strokeWidth={2.2}
+        markerEnd={`url(#${mId}-e)`}
+      />
+      <text x={cx + rx * 0.5} y={cy + ry + 18} fontSize={10.5} fontWeight={700} fill="#dc2626">
+        I₀ = {I0.toFixed(1)} A
+      </text>
+
+      {/* Magnetic dipole moment vector m along +z */}
+      <line
+        x1={cx}
+        y1={cy}
+        x2={cx}
+        y2={cy - mLen}
+        stroke="#4f46e5"
+        strokeWidth={2.4}
+        markerEnd={`url(#${mId}-ray)`}
+      />
+      <text x={cx + 12} y={cy - mLen + 6} fontSize={11} fontWeight={700} fill="#4f46e5">
+        m⃗ = I₀πa² ẑ
+      </text>
+
+      {/* Radius dimension a */}
+      <line x1={cx} y1={cy} x2={cx + rx} y2={cy} stroke="#334155" strokeWidth={1.1} strokeDasharray="3 2" />
+      <DimensionLine
+        x1={cx}
+        y1={cy}
+        x2={cx + rx}
+        y2={cy}
+        label={`a=${a.toFixed(2)}λ`}
+        offset={22}
+        markerId={mId}
+      />
+
+      <CalloutBadge
+        x={24}
+        y={24}
+        text={`βa = ${(2 * Math.PI * a).toFixed(2)} rad (${a < 0.16 ? 'Spira piccola' : 'Spira finita'})`}
+        tone="indigo"
+      />
+      <CalloutBadge x={455} y={24} text={`C = ${(2 * Math.PI * a).toFixed(2)}λ`} tone="slate" />
+    </g>
+  );
+}
+
+function SchematicAntennaElica(arg: Argomento, params: Record<string, number>, mId: string, hatchId: string) {
+  const mode = val(params, arg, 'mode', 1);
+  const C = val(params, arg, 'C_lambda', 1.0);
+  const S = val(params, arg, 'S_lambda', 0.25);
+  const N = Math.round(clamp(val(params, arg, 'N', 6), 2, 16));
+
+  const isAxial = mode >= 0.5;
+  const gx = 108;
+  const cy = 152;
+  const diamPx = clamp(28 + (C / Math.PI) * 150, 36, 128);
+  const halfD = diamPx / 2;
+  const pitchPx = clamp(14 + S * 72, 16, Math.min(46, 300 / N));
+  const totalLen = N * pitchPx;
+  const pitchAngleDeg = (Math.atan2(S, Math.max(C, 0.01)) * 180) / Math.PI;
+
+  // Build back-half and front-half helix segments
+  const backPaths: string[] = [];
+  const frontPaths: string[] = [];
+  for (let i = 0; i < N; i++) {
+    const x0 = gx + i * pitchPx;
+    const xMid = x0 + pitchPx * 0.5;
+    const x1 = x0 + pitchPx;
+    backPaths.push(`M ${x0} ${cy - halfD} C ${x0 + pitchPx * 0.28} ${cy - halfD}, ${xMid - pitchPx * 0.08} ${cy + halfD}, ${xMid} ${cy + halfD}`);
+    frontPaths.push(`M ${xMid} ${cy + halfD} C ${xMid + pitchPx * 0.08} ${cy + halfD}, ${x1 - pitchPx * 0.28} ${cy - halfD}, ${x1} ${cy - halfD}`);
+  }
+
+  return (
+    <g>
+      {/* Vertical ground plane on left */}
+      <rect x={gx - 12} y={cy - halfD - 28} width={12} height={diamPx + 56} fill={`url(#${hatchId})`} />
+      <line x1={gx} y1={cy - halfD - 28} x2={gx} y2={cy + halfD + 28} stroke="#0f172a" strokeWidth={2.4} />
+
+      {/* Helix axis */}
+      <line x1={gx} y1={cy} x2={gx + totalLen + 50} y2={cy} stroke="#94a3b8" strokeWidth={1} strokeDasharray="4 3" />
+
+      {/* Back half turns */}
+      {backPaths.map((d, idx) => (
+        <path key={`b-${idx}`} d={d} fill="none" stroke="#94a3b8" strokeWidth={1.8} strokeDasharray="3 2" />
+      ))}
+      {/* Front half turns */}
+      {frontPaths.map((d, idx) => (
+        <path key={`f-${idx}`} d={d} fill="none" stroke="#0f172a" strokeWidth={2.6} strokeLinecap="round" />
+      ))}
+
+      {/* Coaxial feed */}
+      <line x1={gx - 22} y1={cy - halfD} x2={gx} y2={cy - halfD} stroke="#dc2626" strokeWidth={2} />
+      <FeedTerminals x={gx} y={cy - halfD} />
+
+      {/* Diameter D = C/pi dimension */}
+      <DimensionLine
+        x1={gx + totalLen}
+        y1={cy - halfD}
+        x2={gx + totalLen}
+        y2={cy + halfD}
+        label={`D=${(C / Math.PI).toFixed(2)}λ`}
+        offset={-38}
+        markerId={mId}
+      />
+
+      {/* Pitch S dimension */}
+      <DimensionLine
+        x1={gx}
+        y1={cy + halfD + 4}
+        x2={gx + pitchPx}
+        y2={cy + halfD + 4}
+        label={`S=${S.toFixed(2)}λ`}
+        offset={-24}
+        markerId={mId}
+      />
+
+      {/* Radiation mode indicator */}
+      {isAxial ? (
+        <g>
+          <path
+            d={`M ${gx + totalLen + 14} ${cy} Q ${gx + totalLen + 78} ${cy - 32} ${gx + totalLen + 125} ${cy} Q ${gx + totalLen + 78} ${cy + 32} ${gx + totalLen + 14} ${cy}`}
+            fill="#0284c7"
+            fillOpacity={0.14}
+            stroke="#0284c7"
+            strokeWidth={1.4}
+          />
+          <line
+            x1={gx + totalLen + 10}
+            y1={cy}
+            x2={gx + totalLen + 122}
+            y2={cy}
+            stroke="#0284c7"
+            strokeWidth={2.4}
+            markerEnd={`url(#${mId}-ray)`}
+          />
+          <text x={gx + totalLen + 68} y={cy - 28} textAnchor="middle" fontSize={10} fontWeight={700} fill="#0284c7">
+            Modo Assiale
+          </text>
+        </g>
+      ) : (
+        <g>
+          <line
+            x1={gx + totalLen * 0.5}
+            y1={cy - halfD - 6}
+            x2={gx + totalLen * 0.5}
+            y2={cy - halfD - 46}
+            stroke="#0284c7"
+            strokeWidth={2.2}
+            markerEnd={`url(#${mId}-ray)`}
+          />
+          <line
+            x1={gx + totalLen * 0.5}
+            y1={cy + halfD + 6}
+            x2={gx + totalLen * 0.5}
+            y2={cy + halfD + 46}
+            stroke="#0284c7"
+            strokeWidth={2.2}
+            markerEnd={`url(#${mId}-ray)`}
+          />
+          <text x={gx + totalLen * 0.5 + 10} y={cy - halfD - 28} fontSize={10} fontWeight={700} fill="#0284c7">
+            Modo Normale (Broadside)
+          </text>
+        </g>
+      )}
+
+      <CalloutBadge x={24} y={22} text={`N=${N} spire | C=${C.toFixed(2)}λ`} tone="indigo" />
+      <CalloutBadge x={435} y={22} text={`α = ${pitchAngleDeg.toFixed(1)}° | L=${(N * S).toFixed(2)}λ`} tone="slate" />
+    </g>
+  );
+}
+
+function SchematicYagiUda(arg: Argomento, params: Record<string, number>, mId: string) {
+  const Ndir = Math.round(clamp(val(params, arg, 'N_dir', 4), 1, 12));
+  const dRefl = val(params, arg, 'd_refl', 0.25);
+  const dDir = val(params, arg, 'd_dir', 0.3);
+  const alphaDeg = val(params, arg, 'alpha_deg', -100);
+
+  const cy = 148;
+  const reflX = 110;
+  const reflSepPx = clamp(28 + dRefl * 95, 34, 85);
+  const drvX = reflX + reflSepPx;
+  const maxDirSpan = 260;
+  const dirSepPx = Math.min(clamp(24 + dDir * 95, 28, 72), maxDirSpan / Math.max(Ndir, 1));
+  const lastDirX = drvX + Ndir * dirSepPx;
+
+  return (
+    <g>
+      {/* Metallic boom */}
+      <line x1={reflX - 16} y1={cy} x2={lastDirX + 20} y2={cy} stroke="#64748b" strokeWidth={4} strokeLinecap="round" />
+
+      {/* Reflector */}
+      <line x1={reflX} y1={cy - 68} x2={reflX} y2={cy + 68} stroke="#475569" strokeWidth={3.4} strokeLinecap="round" />
+      <text x={reflX} y={cy - 76} textAnchor="middle" fontSize={10} fontWeight={700} fill="#475569">Rifl.</text>
+
+      {/* Driven dipole */}
+      <line x1={drvX} y1={cy - 56} x2={drvX} y2={cy + 56} stroke="#0f172a" strokeWidth={3.4} strokeLinecap="round" />
+      <FeedTerminals x={drvX} y={cy} />
+      <text x={drvX} y={cy - 64} textAnchor="middle" fontSize={10} fontWeight={700} fill="#dc2626">Attivo</text>
+
+      {/* Directors */}
+      {Array.from({ length: Ndir }).map((_, idx) => {
+        const dx = drvX + (idx + 1) * dirSepPx;
+        const halfH = clamp(46 - idx * 1.1, 32, 46);
+        return (
+          <g key={idx}>
+            <line x1={dx} y1={cy - halfH} x2={dx} y2={cy + halfH} stroke="#0f172a" strokeWidth={2.6} strokeLinecap="round" />
+            {idx === 0 && (
+              <text x={dx} y={cy - halfH - 8} textAnchor="middle" fontSize={9.5} fontWeight={600} fill="#334155">
+                Dir.
+              </text>
+            )}
+          </g>
+        );
+      })}
+
+      {/* Forward beam lobe and arrow */}
+      <path
+        d={`M ${lastDirX + 24} ${cy} Q ${lastDirX + 86} ${cy - 34} ${lastDirX + 132} ${cy} Q ${lastDirX + 86} ${cy + 34} ${lastDirX + 24} ${cy}`}
+        fill="#0284c7"
+        fillOpacity={0.14}
+        stroke="#0284c7"
+        strokeWidth={1.3}
+      />
+      <line
+        x1={lastDirX + 22}
+        y1={cy}
+        x2={lastDirX + 128}
+        y2={cy}
+        stroke="#0284c7"
+        strokeWidth={2.4}
+        markerEnd={`url(#${mId}-ray)`}
+      />
+      <text x={lastDirX + 76} y={cy - 28} textAnchor="middle" fontSize={10} fontWeight={700} fill="#0284c7">
+        Fascio End-Fire
+      </text>
+
+      {/* Dimensions */}
+      <DimensionLine
+        x1={reflX}
+        y1={cy + 68}
+        x2={drvX}
+        y2={cy + 68}
+        label={`d_refl=${dRefl.toFixed(2)}λ`}
+        offset={-24}
+        markerId={mId}
+      />
+      <DimensionLine
+        x1={drvX}
+        y1={cy + 56}
+        x2={drvX + dirSepPx}
+        y2={cy + 56}
+        label={`d_dir=${dDir.toFixed(2)}λ`}
+        offset={-22}
+        markerId={mId}
+      />
+
+      <CalloutBadge x={24} y={24} text={`Yagi-Uda: 1 + 1 + ${Ndir} dir`} tone="indigo" />
+      <CalloutBadge x={445} y={24} text={`α = ${alphaDeg.toFixed(0)}°`} tone="slate" />
+    </g>
+  );
+}
+
+function SchematicDigitalBeamforming(arg: Argomento, params: Record<string, number>, mId: string) {
+  const N = Math.round(clamp(val(params, arg, 'N', 8), 2, 16));
+  const d = val(params, arg, 'd_lambda', 0.5);
+  const theta0 = val(params, arg, 'theta0_deg', 30);
+  const taper = val(params, arg, 'taper', 0);
+
+  const hasTaper = taper >= 0.5;
+  const cx = 310;
+  const cy = 190;
+  const maxSpan = 380;
+  const step = Math.min(clamp(d * 62, 20, 68), maxSpan / Math.max(N - 1, 1));
+  const startX = cx - ((N - 1) * step) / 2;
+
+  const rad = (theta0 * Math.PI) / 180;
+  const beamLen = 122;
+  const bx = cx + Math.sin(rad) * beamLen;
+  const by = cy - Math.cos(rad) * beamLen;
+
+  // Unit vector perpendicular to beam direction for tilted wavefront
+  const px = Math.cos(rad);
+  const py = Math.sin(rad);
+  const wfLen = 96;
+
+  return (
+    <g>
+      {/* Broadside normal reference */}
+      <line x1={cx} y1={42} x2={cx} y2={cy} stroke="#94a3b8" strokeWidth={1.1} strokeDasharray="4 3" />
+
+      {/* Array elements & digital phase-shifter weights */}
+      <line x1={startX - 18} y1={cy + 56} x2={startX + (N - 1) * step + 18} y2={cy + 56} stroke="#475569" strokeWidth={2} />
+      <text x={cx} y={cy + 72} textAnchor="middle" fontSize={9.5} fontWeight={700} fill="#475569">
+        DSP / Digital Beamformer (wₙ = aₙ e^(-jnβd sinθ₀))
+      </text>
+
+      {Array.from({ length: N }).map((_, idx) => {
+        const ex = startX + idx * step;
+        const a_n = hasTaper && N > 1 ? 0.54 - 0.46 * Math.cos((2 * Math.PI * idx) / (N - 1)) : 1.0;
+        const boxH = 10 + a_n * 18;
+        return (
+          <g key={idx}>
+            <line x1={ex} y1={cy - 18} x2={ex} y2={cy + 14} stroke="#0f172a" strokeWidth={2.5} strokeLinecap="round" />
+            <circle cx={ex} cy={cy} r={3} fill="#dc2626" />
+            <line x1={ex} y1={cy + 14} x2={ex} y2={cy + 56} stroke="#64748b" strokeWidth={1.1} />
+            <rect
+              x={ex - 6}
+              y={cy + 22 + (28 - boxH)}
+              width={12}
+              height={boxH}
+              rx={2}
+              fill={hasTaper ? '#4f46e5' : '#0284c7'}
+              fillOpacity={0.25 + 0.55 * a_n}
+              stroke={hasTaper ? '#4f46e5' : '#0284c7'}
+              strokeWidth={1.2}
+            />
+          </g>
+        );
+      })}
+
+      {/* Tilted wavefronts */}
+      {[0.45, 0.72].map((frac, idx) => {
+        const wcx = cx + Math.sin(rad) * (beamLen * frac);
+        const wcy = cy - Math.cos(rad) * (beamLen * frac);
+        return (
+          <line
+            key={idx}
+            x1={wcx - px * wfLen}
+            y1={wcy - py * wfLen}
+            x2={wcx + px * wfLen}
+            y2={wcy + py * wfLen}
+            stroke="#0284c7"
+            strokeWidth={1.4}
+            strokeDasharray="5 3"
+          />
+        );
+      })}
+
+      {/* Steered beam */}
+      <line x1={cx} y1={cy} x2={bx} y2={by} stroke="#0284c7" strokeWidth={2.6} markerEnd={`url(#${mId}-ray)`} />
+      <text
+        x={bx + (theta0 >= 0 ? 10 : -10)}
+        y={by - 4}
+        textAnchor={theta0 >= 0 ? 'start' : 'end'}
+        fontSize={10.5}
+        fontWeight={700}
+        fill="#0284c7"
+      >
+        θ₀ = {theta0.toFixed(0)}°
+      </text>
+
+      {N >= 2 && (
+        <DimensionLine
+          x1={startX}
+          y1={cy - 18}
+          x2={startX + step}
+          y2={cy - 18}
+          label={`d=${d.toFixed(2)}λ`}
+          offset={22}
+          markerId={mId}
+        />
+      )}
+
+      <CalloutBadge x={24} y={24} text={`N = ${N} | d = ${d.toFixed(2)}λ`} tone="indigo" />
+      <CalloutBadge x={435} y={24} text={`Taper: ${hasTaper ? 'Hamming (aₙ)' : 'Uniforme (1.0)'}`} tone={hasTaper ? 'indigo' : 'slate'} />
+    </g>
+  );
+}
+
+function SchematicRisMetasuperfici(arg: Argomento, params: Record<string, number>, mId: string, hatchId: string) {
+  const Ncells = Math.round(clamp(val(params, arg, 'N_cells', 16), 4, 64));
+  const dx = val(params, arg, 'dx_lambda', 0.25);
+  const tiDeg = val(params, arg, 'theta_i_deg', -20);
+  const trDeg = val(params, arg, 'theta_r_deg', 40);
+
+  const cx = 320;
+  const cy = 204;
+  const visCells = Math.min(Ncells, 14);
+  const cellW = clamp(24 + dx * 30, 22, 34);
+  const totalW = visCells * cellW;
+  const startX = cx - totalW / 2;
+
+  const tiRad = (tiDeg * Math.PI) / 180;
+  const trRad = (trDeg * Math.PI) / 180;
+  const dPhiDeg = 360 * dx * (Math.sin(trRad) - Math.sin(tiRad));
+
+  const rayLen = 132;
+  const ix = cx + Math.sin(tiRad) * rayLen;
+  const iy = cy - Math.cos(tiRad) * rayLen;
+  const rx = cx + Math.sin(trRad) * rayLen;
+  const ry = cy - Math.cos(trRad) * rayLen;
+
+  return (
+    <g>
+      {/* Surface normal */}
+      <line x1={cx} y1={42} x2={cx} y2={cy} stroke="#94a3b8" strokeWidth={1.1} strokeDasharray="4 3" />
+
+      {/* Grounded substrate */}
+      <rect x={startX - 10} y={cy + 8} width={totalW + 20} height={12} fill={`url(#${hatchId})`} />
+      <line x1={startX - 10} y1={cy + 8} x2={startX + totalW + 10} y2={cy + 8} stroke="#0f172a" strokeWidth={2} />
+
+      {/* Unit cells */}
+      {Array.from({ length: visCells }).map((_, idx) => {
+        const ux = startX + idx * cellW;
+        const phaseFrac = ((idx * dPhiDeg) % 360 + 360) % 360 / 360;
+        return (
+          <g key={idx}>
+            <rect
+              x={ux + 1.5}
+              y={cy - 8}
+              width={cellW - 3}
+              height={14}
+              rx={2}
+              fill="#4f46e5"
+              fillOpacity={0.18 + 0.65 * phaseFrac}
+              stroke="#312e81"
+              strokeWidth={1.2}
+            />
+          </g>
+        );
+      })}
+
+      {/* Incident wave arrow (toward surface) */}
+      <line
+        x1={ix}
+        y1={iy}
+        x2={cx - Math.sin(tiRad) * 14}
+        y2={cy + Math.cos(tiRad) * 14 - 16}
+        stroke="#d97706"
+        strokeWidth={2.4}
+        markerEnd={`url(#${mId}-e)`}
+      />
+      <text
+        x={ix + (tiDeg >= 0 ? 8 : -8)}
+        y={iy + 4}
+        textAnchor={tiDeg >= 0 ? 'start' : 'end'}
+        fontSize={10.5}
+        fontWeight={700}
+        fill="#b45309"
+      >
+        Incidente θᵢ={tiDeg.toFixed(0)}°
+      </text>
+
+      {/* Anomalous reflected beam arrow (away from surface) */}
+      <line
+        x1={cx}
+        y1={cy - 8}
+        x2={rx}
+        y2={ry}
+        stroke="#0284c7"
+        strokeWidth={2.6}
+        markerEnd={`url(#${mId}-ray)`}
+      />
+      <text
+        x={rx + (trDeg >= 0 ? 8 : -8)}
+        y={ry + 4}
+        textAnchor={trDeg >= 0 ? 'start' : 'end'}
+        fontSize={10.5}
+        fontWeight={700}
+        fill="#0284c7"
+      >
+        Riflesso θᵣ={trDeg.toFixed(0)}°
+      </text>
+
+      <DimensionLine
+        x1={startX}
+        y1={cy + 24}
+        x2={startX + cellW}
+        y2={cy + 24}
+        label={`p=${dx.toFixed(2)}λ`}
+        offset={-22}
+        markerId={mId}
+      />
+
+      <CalloutBadge x={24} y={24} text={`RIS: ${Ncells} celle | p=${dx.toFixed(2)}λ`} tone="indigo" />
+      <CalloutBadge x={425} y={24} text={`ΔΦ = ${dPhiDeg.toFixed(1)}° / cella`} tone="amber" />
+    </g>
+  );
+}
+
+function SchematicEquazioneRadarRcs(arg: Argomento, params: Record<string, number>, mId: string) {
+  const Pt = val(params, arg, 'Pt_kW', 50);
+  const G = val(params, arg, 'G_dBi', 30);
+  const f = val(params, arg, 'f_GHz', 10);
+  const sigma = val(params, arg, 'sigma_m2', 5);
+
+  const dishX = 86;
+  const cy = 148;
+  const targetX = 524;
+  const targetR = clamp(16 + Math.log10(1 + sigma) * 14, 16, 44);
+  const lambdaCm = (30 / Math.max(f, 0.1)).toFixed(1);
+
+  return (
+    <g>
+      {/* Monostatic radar dish */}
+      <path
+        d={`M ${dishX - 18} ${cy - 48} Q ${dishX + 16} ${cy} ${dishX - 18} ${cy + 48}`}
+        fill="none"
+        stroke="#0f172a"
+        strokeWidth={4}
+        strokeLinecap="round"
+      />
+      <line x1={dishX - 2} y1={cy} x2={dishX + 28} y2={cy} stroke="#475569" strokeWidth={2} />
+      <circle cx={dishX + 28} cy={cy} r={4.5} fill="#dc2626" />
+      <text x={dishX + 6} y={cy + 66} textAnchor="middle" fontSize={10} fontWeight={700} fill="#0f172a">
+        Radar (TX/RX)
+      </text>
+
+      {/* Outgoing incident wave */}
+      <line
+        x1={dishX + 44}
+        y1={cy - 18}
+        x2={targetX - targetR - 14}
+        y2={cy - 18}
+        stroke="#0284c7"
+        strokeWidth={2.4}
+        markerEnd={`url(#${mId}-ray)`}
+      />
+      <text x={(dishX + targetX) / 2} y={cy - 28} textAnchor="middle" fontSize={10} fontWeight={700} fill="#0284c7">
+        Onda incidente: Sᵢ = P_t G / (4πR²)
+      </text>
+
+      {/* Backscattered wave */}
+      <line
+        x1={targetX - targetR - 14}
+        y1={cy + 18}
+        x2={dishX + 44}
+        y2={cy + 18}
+        stroke="#d97706"
+        strokeWidth={2}
+        strokeDasharray="6 3"
+        markerEnd={`url(#${mId}-e)`}
+      />
+      <text x={(dishX + targetX) / 2} y={cy + 36} textAnchor="middle" fontSize={10} fontWeight={700} fill="#b45309">
+        Eco retrodiffuso: P_r = P_t G² λ² σ / ((4π)³ R⁴)
+      </text>
+
+      {/* Target with RCS sigma */}
+      <polygon
+        points={`${targetX - targetR},${cy} ${targetX - targetR * 0.25},${cy - targetR * 0.72} ${targetX + targetR},${cy - targetR * 0.28} ${targetX + targetR * 0.65},${cy} ${targetX + targetR},${cy + targetR * 0.28} ${targetX - targetR * 0.25},${cy + targetR * 0.72}`}
+        fill="#fef3c7"
+        stroke="#b45309"
+        strokeWidth={2.2}
+      />
+      <text x={targetX} y={cy + targetR + 22} textAnchor="middle" fontSize={10} fontWeight={700} fill="#b45309">
+        σ = {sigma.toFixed(2)} m²
+      </text>
+
+      {/* Range dimension R */}
+      <DimensionLine
+        x1={dishX + 28}
+        y1={cy + 58}
+        x2={targetX}
+        y2={cy + 58}
+        label="Distanza R [km]"
+        offset={-24}
+        markerId={mId}
+      />
+
+      <CalloutBadge x={24} y={24} text={`P_t=${Pt.toFixed(0)}kW | G=${G.toFixed(0)}dBi`} tone="indigo" />
+      <CalloutBadge x={430} y={24} text={`f=${f.toFixed(1)}GHz (λ=${lambdaCm}cm)`} tone="slate" />
+    </g>
+  );
+}
+
+/* ============================================================================
  * MAIN COMPONENT
  * ========================================================================== */
 
@@ -1447,6 +2052,20 @@ export function AntennaSchematic({ argomento, params }: AntennaSchematicProps) {
         return SchematicDueRaggi(argomento, params, mId, hatchId);
       case 'multipath_path_loss_urbano':
         return SchematicMultipathUrbano(argomento, params, mId);
+
+      // Module 2 / 3 / 5 new topics
+      case 'spira_circolare':
+        return SchematicSpiraCircolare(argomento, params, mId);
+      case 'antenna_elica':
+        return SchematicAntennaElica(argomento, params, mId, hatchId);
+      case 'yagi_uda':
+        return SchematicYagiUda(argomento, params, mId);
+      case 'digital_beamforming':
+        return SchematicDigitalBeamforming(argomento, params, mId);
+      case 'ris_metasuperfici':
+        return SchematicRisMetasuperfici(argomento, params, mId, hatchId);
+      case 'equazione_radar_rcs':
+        return SchematicEquazioneRadarRcs(argomento, params, mId);
 
       default:
         return (

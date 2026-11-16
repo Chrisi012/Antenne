@@ -128,6 +128,55 @@ function te10Factor(u: number): number {
   return Math.abs((halfPi * halfPi * Math.cos(u)) / (u * u - halfPi * halfPi));
 }
 
+function besselJ1(x: number): number {
+  const ax = Math.abs(x);
+  if (ax < 8.0) {
+    const y = x * x;
+    const ans1 =
+      x *
+      (72362614232.0 +
+        y *
+          (-7895059235.0 +
+            y *
+              (242396853.1 +
+                y * (-2972611.439 + y * (15704.4826 + y * -30.16036606)))));
+    const ans2 =
+      144725228442.0 +
+      y *
+        (2300535178.0 +
+          y *
+            (18583304.74 +
+              y * (99447.43394 + y * (376.9991397 + y * 1.0))));
+    return ans1 / ans2;
+  }
+  const z = 8.0 / ax;
+  const y = z * z;
+  const xx = ax - 2.356194491;
+  const ans1 =
+    1.0 +
+    y *
+      (0.183105e-2 +
+        y * (-0.3516396496e-4 + y * (0.2457520174e-5 + y * -0.240337019e-6)));
+  const ans2 =
+    0.04687499995 +
+    y *
+      (-0.2002690873e-3 +
+        y * (0.8449199096e-5 + y * (-0.88228987e-6 + y * 0.105787412e-6)));
+  const ans = Math.sqrt(0.636619772 / ax) * (Math.cos(xx) * ans1 - z * Math.sin(xx) * ans2);
+  return x < 0 ? -ans : ans;
+}
+
+function helicalAxialPattern(theta: number, sLambda: number, N: number): number {
+  const cosT = Math.cos(theta);
+  if (cosT < 0) return 0;
+  const nInt = Math.max(1, Math.round(N));
+  const psi = 2 * Math.PI * sLambda * (cosT - 1) - Math.PI / nInt;
+  const halfPsi = psi / 2;
+  const denom = Math.sin(halfPsi);
+  const af = Math.abs(denom) < 1e-6 ? 1.0 : Math.abs(Math.sin(nInt * halfPsi) / (nInt * denom));
+  return cosT * af;
+}
+
 function normalizeMatrix(mat: number[][]): number[][] {
   let maxVal = 0;
   for (const row of mat) {
@@ -182,6 +231,51 @@ function getMetadata(id: string): AxisMetadata {
         eLabel: 'θ_E [°] (Piano E, dipolo)',
         hLabel: 'θ_H [°] (Piano H, riflettore)',
         planeSummary: 'Piano E = elevazione dipolo Z, Piano H = azimut riflettore X-Y',
+      };
+    case 'spira_circolare':
+      return {
+        xAxisLabel: 'X (Piano E · spira)',
+        yAxisLabel: 'Y (Piano E · spira)',
+        zAxisLabel: 'Z (Asse m · Piano H)',
+        eLabel: 'θ_E [°] (Piano E, azimut φ)',
+        hLabel: 'θ_H [°] (Piano H, elevazione θ)',
+        planeSummary: 'Spira nel piano X-Y: Piano E omnidirezionale in φ, Piano H in elevazione θ',
+      };
+    case 'antenna_elica':
+      return {
+        xAxisLabel: 'X (Piano trasverso)',
+        yAxisLabel: 'Y (Piano trasverso)',
+        zAxisLabel: 'Z (Asse elica)',
+        eLabel: 'θ_E [°] (Elevazione rispetto asse Z)',
+        hLabel: 'θ_H [°] (Elevazione ortogonale)',
+        planeSummary: 'Simmetria assiale attorno all’asse Z (modo normale ⊥ Z, modo assiale +Z)',
+      };
+    case 'yagi_uda':
+      return {
+        xAxisLabel: 'X (Piano H, φ=0°)',
+        yAxisLabel: 'Y (Piano E, dipoli)',
+        zAxisLabel: 'Z (Asse boom · end-fire)',
+        eLabel: 'θ_E [°] (Piano E, dipoli)',
+        hLabel: 'θ_H [°] (Piano H, boom)',
+        planeSummary: 'Boom lungo +Z: Piano H (X-Z) × Piano E (Y-Z) con fattore dipolo',
+      };
+    case 'digital_beamforming':
+      return {
+        xAxisLabel: 'X (Piano H · scansione θ₀)',
+        yAxisLabel: 'Y (Piano E · elemento)',
+        zAxisLabel: 'Z (Broadside, θ=0°)',
+        eLabel: 'θ_E [°] (Piano E, elemento)',
+        hLabel: 'θ_H [°] (Piano H, beam steering θ₀)',
+        planeSummary: 'Array lineare lungo X: Piano H sterzato a θ₀ × Piano E elemento',
+      };
+    case 'ris_metasuperfici':
+      return {
+        xAxisLabel: 'X (Piano H · riflessione θᵣ)',
+        yAxisLabel: 'Y (Piano E · cella)',
+        zAxisLabel: 'Z (Normale RIS, θ=0°)',
+        eLabel: 'θ_E [°] (Piano E, cella)',
+        hLabel: 'θ_H [°] (Piano H, riflessione anomala θᵣ)',
+        planeSummary: 'Metasuperficie nel piano X-Y: riflessione anomala a θᵣ nel Piano H (X-Z)',
       };
     default:
       return {
@@ -330,6 +424,17 @@ function eval3DPoint(
       return cosT * fE * fH;
     }
 
+    case 'spira_circolare': {
+      const a = params.a_lambda ?? 0.1;
+      return Math.abs(besselJ1(2 * Math.PI * a * sinT));
+    }
+
+    case 'antenna_elica': {
+      const mode = params.mode ?? 1;
+      if (mode < 0.5) return Math.abs(sinT);
+      return helicalAxialPattern(theta, params.S_lambda ?? 0.25, params.N ?? 10);
+    }
+
     default:
       return Math.abs(sinT);
   }
@@ -472,6 +577,19 @@ function evalEHPoint(
       const fE = Math.cos(thetaE) * Math.abs(Math.cos(Math.PI * L * Math.sin(thetaE)));
       const fH = Math.cos(thetaH) * Math.abs(sinc(Math.PI * W * Math.sin(thetaH)));
       return fE * fH;
+    }
+
+    case 'spira_circolare': {
+      const a = params.a_lambda ?? 0.1;
+      return Math.abs(besselJ1(2 * Math.PI * a * Math.cos(thetaH)));
+    }
+
+    case 'antenna_elica': {
+      const mode = params.mode ?? 1;
+      if (mode < 0.5) return Math.abs(Math.cos(thetaE));
+      const cosAngle = Math.max(-1, Math.min(1, Math.cos(thetaE) * Math.cos(thetaH)));
+      const th = Math.acos(cosAngle);
+      return helicalAxialPattern(th, params.S_lambda ?? 0.25, params.N ?? 10);
     }
 
     default:

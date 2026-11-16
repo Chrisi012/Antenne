@@ -372,6 +372,176 @@
       },
       "funzione_js": "const { N_x, d_x_lambda } = params; const psix = 2 * Math.PI * d_x_lambda * Math.sin(x); const dx = Math.sin(psix / 2); return Math.abs(dx) < 1e-6 ? 1.0 : Math.abs(Math.sin((N_x * psix) / 2) / (N_x * dx));",
       "funzione_js_piano_e": "const { N_y, d_y_lambda } = params; const psiy = 2 * Math.PI * d_y_lambda * Math.sin(x); const dy = Math.sin(psiy / 2); return Math.abs(dy) < 1e-6 ? 1.0 : Math.abs(Math.sin((N_y * psiy) / 2) / (N_y * dy));"
+    },
+    {
+      "id": "antenna_elica",
+      "titolo": "Antenna ad elica (Modo normale e Modo assiale)",
+      "spiegazione": "L'antenna ad elica è composta da N spire avvolte con circonferenza C = pi*D e passo S. In modo normale (C << lambda) irradia trasversalmente (broadside, sin(theta)) con polarizzazione ellittica/circolare. In modo assiale (C ~= lambda, S ~= lambda/4) l'elica su piano di massa irradia lungo l'asse (end-fire) con polarizzazione circolare e direttività elevata, descritta dalla condizione di Hansen-Woodyard con fattore di elemento cos(theta) per cos(theta) >= 0.",
+      "formula_latex": "E_{\\text{norm}}(\\theta) \\propto \\sin\\theta, \\quad E_{\\text{ax}}(\\theta) = \\cos\\theta \\cdot \\sin\\left(\\frac{\\pi}{2N}\\right)\\frac{\\sin(N\\psi/2)}{\\sin(\\psi/2)}, \\quad \\psi = 2\\pi\\frac{S}{\\lambda}(\\cos\\theta - 1) - \\frac{\\pi}{N}",
+      "parametri": [
+        {
+          "nome": "mode",
+          "simbolo_latex": "\\text{Modo}",
+          "descrizione": "Modo operativo: 1 = normale (broadside), 2 = assiale (end-fire)",
+          "unita": "adim",
+          "min": 1,
+          "max": 2,
+          "step": 1,
+          "default": 2
+        },
+        {
+          "nome": "C_lambda",
+          "simbolo_latex": "C/\\lambda",
+          "descrizione": "Circonferenza normalizzata della spira (pi*D/lambda)",
+          "unita": "adim",
+          "min": 0.1,
+          "max": 2.0,
+          "step": 0.05,
+          "default": 1.0
+        },
+        {
+          "nome": "S_lambda",
+          "simbolo_latex": "S/\\lambda",
+          "descrizione": "Passo assiale normalizzato tra le spire",
+          "unita": "adim",
+          "min": 0.05,
+          "max": 0.6,
+          "step": 0.02,
+          "default": 0.25
+        },
+        {
+          "nome": "N",
+          "simbolo_latex": "N",
+          "descrizione": "Numero di spire dell'elica",
+          "unita": "adim",
+          "min": 2,
+          "max": 20,
+          "step": 1,
+          "default": 8
+        }
+      ],
+      "tipo_grafico": "polare_2d",
+      "asse_x": {
+        "nome": "theta",
+        "min": 0,
+        "max": 6.2831853,
+        "punti": 360
+      },
+      "funzione_js": "const { mode, C_lambda, S_lambda, N } = params; void C_lambda; if (mode < 1.5) return Math.abs(Math.sin(x)); const c = Math.cos(x); if (c < 0) return 0; const n = Math.max(2, Math.round(N)); const psi = 2 * Math.PI * S_lambda * (c - 1) - Math.PI / n; const denom = Math.sin(psi / 2); const af = Math.abs(denom) < 1e-6 ? n * Math.sin(Math.PI / (2 * n)) : Math.sin(Math.PI / (2 * n)) * Math.abs(Math.sin((n * psi) / 2) / denom); return c * af;"
+    },
+    {
+      "id": "yagi_uda",
+      "titolo": "Schiera con elementi passivi e Antenna Yagi-Uda",
+      "spiegazione": "L'antenna Yagi-Uda è una schiera end-fire parassita costituita da un dipolo alimentato (z = 0), un riflettore posteriore (z = -d_refl) e N_dir direttori anteriori spaziati di d_dir. Le correnti indotte sugli elementi parassiti presentano uno sfasamento progressivo alpha che rinforza l'irradiazione in avanti (theta = 0) e attenua il lobo posteriore. Nel Piano H il diagramma coincide con il fattore di schiera; nel Piano E è moltiplicato per il fattore di elemento del dipolo a mezz'onda.",
+      "formula_latex": "AF(\\theta) = \\frac{1}{N_{\\text{dir}}+2}\\left|e^{-j(\\beta d_{\\text{refl}}\\cos\\theta + \\alpha)} + 1 + \\sum_{k=1}^{N_{\\text{dir}}} e^{jk(\\beta d_{\\text{dir}}\\cos\\theta + \\alpha)}\\right|",
+      "parametri": [
+        {
+          "nome": "N_dir",
+          "simbolo_latex": "N_{\\text{dir}}",
+          "descrizione": "Numero di elementi direttori",
+          "unita": "adim",
+          "min": 1,
+          "max": 12,
+          "step": 1,
+          "default": 4
+        },
+        {
+          "nome": "d_refl",
+          "simbolo_latex": "d_{\\text{refl}}/\\lambda",
+          "descrizione": "Distanza riflettore-dipolo alimentato",
+          "unita": "adim",
+          "min": 0.1,
+          "max": 0.5,
+          "step": 0.02,
+          "default": 0.25
+        },
+        {
+          "nome": "d_dir",
+          "simbolo_latex": "d_{\\text{dir}}/\\lambda",
+          "descrizione": "Spaziatura tra i direttori",
+          "unita": "adim",
+          "min": 0.1,
+          "max": 0.5,
+          "step": 0.02,
+          "default": 0.3
+        },
+        {
+          "nome": "alpha_deg",
+          "simbolo_latex": "\\alpha",
+          "descrizione": "Sfasamento progressivo parassita",
+          "unita": "deg",
+          "min": -180,
+          "max": 0,
+          "step": 5,
+          "default": -110
+        }
+      ],
+      "tipo_grafico": "polare_2d",
+      "asse_x": {
+        "nome": "theta",
+        "min": 0,
+        "max": 6.2831853,
+        "punti": 360
+      },
+      "funzione_js": "const { N_dir, d_refl, d_dir, alpha_deg } = params; const nDir = Math.max(1, Math.round(N_dir)); const alpha = (alpha_deg * Math.PI) / 180; const c = Math.cos(x); const phiR = -2 * Math.PI * d_refl * c - alpha; let re = 1 + Math.cos(phiR); let im = Math.sin(phiR); for (let k = 1; k <= nDir; k++) { const phiK = k * (2 * Math.PI * d_dir * c + alpha); re += Math.cos(phiK); im += Math.sin(phiK); } return Math.hypot(re, im) / (nDir + 2);",
+      "funzione_js_piano_e": "const { N_dir, d_refl, d_dir, alpha_deg } = params; const nDir = Math.max(1, Math.round(N_dir)); const alpha = (alpha_deg * Math.PI) / 180; const c = Math.cos(x); const phiR = -2 * Math.PI * d_refl * c - alpha; let re = 1 + Math.cos(phiR); let im = Math.sin(phiR); for (let k = 1; k <= nDir; k++) { const phiK = k * (2 * Math.PI * d_dir * c + alpha); re += Math.cos(phiK); im += Math.sin(phiK); } const af = Math.hypot(re, im) / (nDir + 2); const ef = Math.abs(c) < 1e-6 ? 0 : Math.abs(Math.cos((Math.PI / 2) * Math.sin(x)) / c); return af * ef;"
+    },
+    {
+      "id": "digital_beamforming",
+      "titolo": "Digital Beamforming (Beam Steering adattivo)",
+      "spiegazione": "Nel beamforming digitale, ciascuno degli N elementi della schiera lineare è controllato da un peso complesso w_n = a_n e^(-j*n*beta*d*sin(theta_0)) per orientare elettronicamente il fascio principale verso l'angolo theta_0 (beam steering). Applicando una finestratura in ampiezza di Hamming (taper = 1), i lobi secondari vengono fortemente attenuati a fronte di un leggero allargamento del fascio principale.",
+      "formula_latex": "AF(\\theta) = \\frac{\\left|\\sum_{n=0}^{N-1} w_n e^{jn\\beta d(\\sin\\theta - \\sin\\theta_0)}\\right|}{\\sum_{n=0}^{N-1} w_n}, \\quad w_n = 0.54 - 0.46\\cos\\left(\\frac{2\\pi n}{N-1}\\right)",
+      "parametri": [
+        {
+          "nome": "N",
+          "simbolo_latex": "N",
+          "descrizione": "Numero di elementi della schiera digitale",
+          "unita": "adim",
+          "min": 2,
+          "max": 32,
+          "step": 1,
+          "default": 8
+        },
+        {
+          "nome": "d_lambda",
+          "simbolo_latex": "d/\\lambda",
+          "descrizione": "Spaziatura normalizzata tra gli elementi",
+          "unita": "adim",
+          "min": 0.1,
+          "max": 1.0,
+          "step": 0.05,
+          "default": 0.5
+        },
+        {
+          "nome": "theta0_deg",
+          "simbolo_latex": "\\theta_0",
+          "descrizione": "Angolo di puntamento del fascio (beam steering)",
+          "unita": "deg",
+          "min": -75,
+          "max": 75,
+          "step": 1,
+          "default": 30
+        },
+        {
+          "nome": "taper",
+          "simbolo_latex": "\\text{Taper}",
+          "descrizione": "Finestratura ampiezze: 0 = uniforme, 1 = Hamming",
+          "unita": "adim",
+          "min": 0,
+          "max": 1,
+          "step": 1,
+          "default": 0
+        }
+      ],
+      "tipo_grafico": "polare_2d",
+      "asse_x": {
+        "nome": "theta",
+        "min": 0,
+        "max": 6.2831853,
+        "punti": 360
+      },
+      "funzione_js": "const { N, d_lambda, theta0_deg, taper } = params; const nEl = Math.max(2, Math.round(N)); const theta0 = (theta0_deg * Math.PI) / 180; const psi = 2 * Math.PI * d_lambda * (Math.sin(x) - Math.sin(theta0)); let re = 0; let im = 0; let wSum = 0; for (let n = 0; n < nEl; n++) { const w = taper >= 0.5 ? 0.54 - 0.46 * Math.cos((2 * Math.PI * n) / (nEl - 1)) : 1.0; wSum += w; re += w * Math.cos(n * psi); im += w * Math.sin(n * psi); } return Math.hypot(re, im) / wSum;",
+      "funzione_js_piano_e": "const { N, d_lambda, theta0_deg, taper } = params; const nEl = Math.max(2, Math.round(N)); const theta0 = (theta0_deg * Math.PI) / 180; const psi = 2 * Math.PI * d_lambda * (Math.sin(x) - Math.sin(theta0)); let re = 0; let im = 0; let wSum = 0; for (let n = 0; n < nEl; n++) { const w = taper >= 0.5 ? 0.54 - 0.46 * Math.cos((2 * Math.PI * n) / (nEl - 1)) : 1.0; wSum += w; re += w * Math.cos(n * psi); im += w * Math.sin(n * psi); } return (Math.hypot(re, im) / wSum) * Math.abs(Math.cos(x));"
     }
   ]
 }

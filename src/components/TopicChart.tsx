@@ -7,6 +7,7 @@ import {
   evaluateCartesian,
   evaluatePolar,
   evaluateSpherical3D,
+  linspace,
 } from '../utils/mathEval';
 import {
   evaluateEHGrid3D,
@@ -34,15 +35,33 @@ const AXIS_LABELS: Record<string, string> = {
   l_lambda: 'Lunghezza elettrica l / λ',
   f_d: 'Rapporto focale f / D',
   r_1_su_r: 'Posizione relativa r₁ / r',
+  R: 'Distanza bersaglio R [km]',
 };
 
 function getAxisLabel(name: string): string {
   return AXIS_LABELS[name] ?? name;
 }
 
+const MULTI_S_VALUES = [0.1, 0.7, 0.8, 0.9, 1.0] as const;
+const MULTI_S_COLORS = ['#4f46e5', '#0284c7', '#059669', '#d97706', '#e11d48'] as const;
+
+function evalCornerAxisAF(sLambda: number, nOrder: number): number {
+  const nInt = Math.max(1, Math.round(nOrder));
+  let re = 0;
+  let im = 0;
+  for (let m = 0; m < 2 * nInt; m++) {
+    const sign = m % 2 === 0 ? 1 : -1;
+    const arg = 2 * Math.PI * sLambda * Math.cos((m * Math.PI) / nInt);
+    re += sign * Math.cos(arg);
+    im += sign * Math.sin(arg);
+  }
+  return Math.sqrt(re * re + im * im);
+}
+
 export function TopicChart({ argomento, params }: TopicChartProps) {
   const [polarScale, setPolarScale] = useState<PolarScale>('linear');
   const [polarViewMode, setPolarViewMode] = useState<PolarViewMode>('polar_2d');
+  const [multiSCompare, setMultiSCompare] = useState(false);
 
   const chartContent = useMemo(() => {
     if (argomento.tipo_grafico === 'cartesiano_2d') {
@@ -189,6 +208,76 @@ export function TopicChart({ argomento, params }: TopicChartProps) {
         };
       }
 
+      const isDb = polarScale === 'db';
+      const isCornerMultiS =
+        argomento.id === 'riflettore_piano_angolare' && multiSCompare;
+
+      if (isCornerMultiS) {
+        const multiTraces: Record<string, unknown>[] = [];
+        for (let idx = 0; idx < MULTI_S_VALUES.length; idx++) {
+          const sVal = MULTI_S_VALUES[idx];
+          const resS = evaluatePolar(argomento, { ...params, s_lambda: sVal });
+          if (resS.error) return { error: resS.error };
+          multiTraces.push({
+            type: 'scatterpolar',
+            mode: 'lines',
+            name: `s/λ = ${sVal.toFixed(1)}`,
+            theta: resS.thetaDeg,
+            r: isDb ? resS.rDb : resS.rLinear,
+            line: { color: MULTI_S_COLORS[idx], width: 2.1 },
+            hovertemplate: isDb
+              ? `s/λ=${sVal.toFixed(1)} · θ: %{theta:.1f}°<br>Livello: %{r:.2f} dB<extra></extra>`
+              : `s/λ=${sVal.toFixed(1)} · θ: %{theta:.1f}°<br>Ampiezza: %{r:.4g}<extra></extra>`,
+          });
+        }
+        return {
+          subtitle: `Confronto multi-s (Fig. 15.5 Balanis) nel Piano H (|φ| ≤ α/2) · N = ${Math.round(params.N ?? 2)}`,
+          data: multiTraces,
+          layout: {
+            autosize: true,
+            showlegend: true,
+            legend: {
+              orientation: 'h',
+              x: 0.5,
+              xanchor: 'center',
+              y: -0.08,
+              font: { size: 11, color: '#334155' },
+            },
+            margin: { l: 48, r: 48, t: 36, b: 56 },
+            paper_bgcolor: 'transparent',
+            polar: {
+              bgcolor: '#ffffff',
+              angularaxis: {
+                direction: 'clockwise',
+                rotation: 90,
+                dtick: 30,
+                gridcolor: '#e2e8f0',
+                linecolor: '#cbd5e1',
+                tickfont: { size: 11, color: '#475569' },
+                ticksuffix: '°',
+              },
+              radialaxis: isDb
+                ? {
+                    range: [DB_FLOOR, 0],
+                    dtick: 10,
+                    ticksuffix: ' dB',
+                    gridcolor: '#e2e8f0',
+                    linecolor: '#cbd5e1',
+                    tickfont: { size: 10, color: '#475569' },
+                    angle: 45,
+                  }
+                : {
+                    rangemode: 'tozero',
+                    gridcolor: '#e2e8f0',
+                    linecolor: '#cbd5e1',
+                    tickfont: { size: 10, color: '#475569' },
+                    angle: 45,
+                  },
+            },
+          },
+        };
+      }
+
       const res = evaluatePolar(argomento, params);
       if (res.error) return { error: res.error };
 
@@ -198,7 +287,6 @@ export function TopicChart({ argomento, params }: TopicChartProps) {
         : null;
       if (resE?.error) return { error: resE.error };
 
-      const isDb = polarScale === 'db';
       const rValues = isDb ? res.rDb : res.rLinear;
 
       const traces: Record<string, unknown>[] = [
@@ -322,7 +410,83 @@ export function TopicChart({ argomento, params }: TopicChartProps) {
         },
       },
     };
-  }, [argomento, params, polarScale, polarViewMode]);
+  }, [argomento, params, polarScale, polarViewMode, multiSCompare]);
+
+  const cornerAxisChart = useMemo(() => {
+    if (argomento.id !== 'riflettore_piano_angolare') return null;
+    const nOrder = Math.max(1, Math.round(params.N ?? 2));
+    const currentS = params.s_lambda ?? 0.5;
+    const sGrid = linspace(0, 10, 500);
+    const afGrid = sGrid.map((s) => evalCornerAxisAF(s, nOrder));
+    const currentAF = evalCornerAxisAF(currentS, nOrder);
+
+    return {
+      nOrder,
+      currentS,
+      currentAF,
+      data: [
+        {
+          type: 'scatter',
+          mode: 'lines',
+          name: '|E / E₀| = |AF(φ=0°)|',
+          x: sGrid,
+          y: afGrid,
+          line: { color: '#4f46e5', width: 2.3 },
+          hovertemplate: 's/λ: %{x:.3f}<br>|E/E₀|: %{y:.3f}<extra></extra>',
+        },
+        {
+          type: 'scatter',
+          mode: 'markers',
+          name: `Slider s/λ = ${currentS.toFixed(2)}`,
+          x: [currentS],
+          y: [currentAF],
+          marker: {
+            color: '#e11d48',
+            size: 10,
+            line: { color: '#ffffff', width: 2 },
+          },
+          hovertemplate:
+            'Valore corrente<br>s/λ: %{x:.2f}<br>|E/E₀|: %{y:.3f}<extra></extra>',
+        },
+      ],
+      layout: {
+        autosize: true,
+        showlegend: true,
+        legend: {
+          orientation: 'h',
+          x: 0.5,
+          xanchor: 'center',
+          y: -0.2,
+          font: { size: 11, color: '#334155' },
+        },
+        margin: { l: 58, r: 24, t: 20, b: 64 },
+        paper_bgcolor: 'transparent',
+        plot_bgcolor: '#ffffff',
+        xaxis: {
+          title: {
+            text: 'Distanza normalizzata s / λ',
+            font: { size: 13, color: '#334155' },
+          },
+          range: [0, 10],
+          dtick: 1,
+          gridcolor: '#e2e8f0',
+          zerolinecolor: '#94a3b8',
+          tickfont: { size: 11, color: '#475569' },
+        },
+        yaxis: {
+          title: {
+            text: '|E / E₀|',
+            font: { size: 13, color: '#334155' },
+          },
+          rangemode: 'tozero',
+          gridcolor: '#e2e8f0',
+          zerolinecolor: '#94a3b8',
+          tickfont: { size: 11, color: '#475569' },
+        },
+        hovermode: 'closest',
+      },
+    };
+  }, [argomento.id, params]);
 
   const plotKey =
     argomento.tipo_grafico === 'polare_2d'
@@ -394,6 +558,22 @@ export function TopicChart({ argomento, params }: TopicChartProps) {
               </button>
             </div>
 
+            {polarViewMode === 'polar_2d' &&
+              argomento.id === 'riflettore_piano_angolare' && (
+                <button
+                  type="button"
+                  onClick={() => setMultiSCompare((prev) => !prev)}
+                  aria-pressed={multiSCompare}
+                  className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
+                    multiSCompare
+                      ? 'border-indigo-300 bg-indigo-50 text-indigo-700 shadow-xs'
+                      : 'border-slate-200 bg-slate-100 text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Confronto multi-s (Fig. 15.5 Balanis)
+                </button>
+              )}
+
             {polarViewMode === 'polar_2d' && (
               <div
                 className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5"
@@ -446,6 +626,36 @@ export function TopicChart({ argomento, params }: TopicChartProps) {
             useResizeHandler
             style={{ width: '100%', height: '100%' }}
           />
+        </div>
+      )}
+
+      {cornerAxisChart && (
+        <div className="mt-5 border-t border-slate-100 pt-4">
+          <div className="mb-2">
+            <h4 className="text-sm font-semibold text-slate-900">
+              Relative Field Strength Along Axis (θ=90°, φ=0°)
+            </h4>
+            <p className="text-xs text-slate-500">
+              |E/E₀| = |AF(φ=0°)| al variare di s/λ ∈ [0, 10] · N ={' '}
+              {cornerAxisChart.nOrder} (α = {(180 / cornerAxisChart.nOrder).toFixed(0)}°) ·
+              valore attuale: s/λ = {cornerAxisChart.currentS.toFixed(2)} (|E/E₀| ={' '}
+              {cornerAxisChart.currentAF.toFixed(3)})
+            </p>
+          </div>
+          <div className="h-[300px] w-full sm:h-[340px]">
+            <Plot
+              key={`${argomento.id}-axis-af`}
+              data={cornerAxisChart.data}
+              layout={cornerAxisChart.layout}
+              config={{
+                responsive: true,
+                displaylogo: false,
+                modeBarButtonsToRemove: ['lasso2d', 'select2d'],
+              }}
+              useResizeHandler
+              style={{ width: '100%', height: '100%' }}
+            />
+          </div>
         </div>
       )}
     </section>

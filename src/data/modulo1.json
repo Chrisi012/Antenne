@@ -338,6 +338,42 @@
         "punti": 300
       },
       "funzione_js": "const { T_A, eta, T_0, alpha } = params; const tAeff = T_A * eta + T_0 * (1 - eta); const att = Math.exp(-2 * alpha * Math.max(0, x)); return tAeff * att + T_0 * (1 - att);"
+    },
+    {
+      "id": "spira_circolare",
+      "titolo": "Spira circolare (Dipolo magnetico)",
+      "spiegazione": "Una spira circolare di raggio a percorsa da corrente costante I_0 è equivalente a un dipolo magnetico lungo l'asse normale al piano della spira. Per spire elettricamente piccole (a << lambda), il campo irradiato ha andamento E_phi proportional sin(theta) e resistenza di radiazione R_rad ~= 20pi^2(beta*a)^4. Per raggi arbitrari a/lambda, la distribuzione angolare in campo lontano segue la funzione di Bessel del primo tipo J_1(beta*a*sin(theta)) con beta = 2pi/lambda; al crescere di a/lambda compaiono lobi secondari e nulli.",
+      "formula_latex": "E_\\phi \\propto I_0\\,J_1(\\beta a\\sin\\theta), \\quad E_\\phi \\cong \\frac{\\eta\\beta^2 a^2 I_0}{4r}\\sin\\theta\\;(a\\ll\\lambda), \\quad R_{rad} \\cong 20\\pi^2(\\beta a)^4",
+      "parametri": [
+        {
+          "nome": "a_lambda",
+          "simbolo_latex": "a/\\lambda",
+          "descrizione": "Raggio normalizzato della spira",
+          "unita": "adim",
+          "min": 0.05,
+          "max": 1.5,
+          "step": 0.05,
+          "default": 0.1
+        },
+        {
+          "nome": "I0",
+          "simbolo_latex": "I_0",
+          "descrizione": "Ampiezza della corrente sulla spira",
+          "unita": "A",
+          "min": 0.1,
+          "max": 5.0,
+          "step": 0.1,
+          "default": 1.0
+        }
+      ],
+      "tipo_grafico": "polare_2d",
+      "asse_x": {
+        "nome": "theta",
+        "min": 0,
+        "max": 6.2831853,
+        "punti": 360
+      },
+      "funzione_js": "const { a_lambda, I0 } = params; const z = 2 * Math.PI * a_lambda * Math.sin(x); let sum = 0; const N = 32; const dt = Math.PI / N; for (let k = 0; k < N; k++) { const t = (k + 0.5) * dt; sum += Math.cos(t - z * Math.sin(t)); } const j1 = sum / N; return Math.abs(I0 * j1);"
     }
   ]
 }
