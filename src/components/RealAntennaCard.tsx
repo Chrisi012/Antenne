@@ -4,10 +4,17 @@ import type { FotoReale } from '../types/antenna';
 
 interface RealAntennaCardProps {
   foto: FotoReale;
+  isOpen: boolean;
+  onClose: () => void;
   onImageError?: () => void;
 }
 
-export function RealAntennaCard({ foto, onImageError }: RealAntennaCardProps) {
+export function RealAntennaCard({
+  foto,
+  isOpen,
+  onClose,
+  onImageError,
+}: RealAntennaCardProps) {
   const [failed, setFailed] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
@@ -15,6 +22,12 @@ export function RealAntennaCard({ foto, onImageError }: RealAntennaCardProps) {
     setFailed(false);
     setLightboxOpen(false);
   }, [foto.url]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      setLightboxOpen(false);
+    }
+  }, [isOpen]);
 
   useEffect(() => {
     if (!lightboxOpen) return;
@@ -33,65 +46,90 @@ export function RealAntennaCard({ foto, onImageError }: RealAntennaCardProps) {
 
   return (
     <>
-      <section className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-          <div className="flex items-center gap-2">
-            <Camera className="h-4 w-4 text-indigo-600" />
-            <h3 className="text-sm font-semibold text-slate-900">
-              Antenna nella realtà
-            </h3>
-          </div>
-          <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
-            <ZoomIn className="h-3 w-3" />
-            Clicca per ingrandire
-          </span>
-        </div>
+      <div
+        aria-hidden={!isOpen}
+        className={`grid transition-all duration-300 ease-in-out ${
+          isOpen
+            ? 'mt-4 grid-rows-[1fr] opacity-100'
+            : 'pointer-events-none grid-rows-[0fr] opacity-0'
+        }`}
+      >
+        <div className="overflow-hidden">
+          <section className="rounded-xl border border-indigo-200/80 bg-white p-4 shadow-xs sm:p-5">
+            <div className="grid grid-cols-1 items-center gap-4 sm:grid-cols-12">
+              <div className="sm:col-span-5">
+                <button
+                  type="button"
+                  tabIndex={isOpen ? 0 : -1}
+                  onClick={() => setLightboxOpen(true)}
+                  aria-label={`Ingrandisci fotografia: ${foto.titolo}`}
+                  className="group relative block w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-100/80 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                >
+                  <img
+                    src={foto.url}
+                    alt={foto.titolo}
+                    loading="lazy"
+                    onError={() => {
+                      setFailed(true);
+                      onImageError?.();
+                    }}
+                    className="h-44 w-full object-contain transition-transform duration-200 group-hover:scale-[1.02] sm:h-48"
+                  />
+                  <span className="pointer-events-none absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-md bg-slate-900/75 px-2 py-1 text-[10px] font-medium text-white opacity-90 transition-opacity group-hover:opacity-100">
+                    <ZoomIn className="h-3 w-3" />
+                    Ingrandisci
+                  </span>
+                </button>
+              </div>
 
-        <button
-          type="button"
-          onClick={() => setLightboxOpen(true)}
-          aria-label={`Ingrandisci fotografia: ${foto.titolo}`}
-          className="group relative overflow-hidden rounded-lg border border-slate-200 bg-slate-100/80 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-        >
-          <img
-            src={foto.url}
-            alt={foto.titolo}
-            loading="lazy"
-            onError={() => {
-              setFailed(true);
-              onImageError?.();
-            }}
-            className="h-52 w-full object-contain transition-transform duration-200 group-hover:scale-[1.02]"
-          />
-          <span className="pointer-events-none absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-md bg-slate-900/70 px-2 py-1 text-[10px] font-medium text-white opacity-0 transition-opacity group-hover:opacity-100">
-            <ZoomIn className="h-3 w-3" />
-            Zoom
-          </span>
-        </button>
+              <div className="flex flex-col justify-between gap-2.5 sm:col-span-7">
+                <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                  <div className="flex items-center gap-2">
+                    <Camera className="h-4 w-4 text-indigo-600" />
+                    <span className="text-xs font-semibold tracking-wide text-indigo-700 uppercase">
+                      Antenna nella realtà
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    tabIndex={isOpen ? 0 : -1}
+                    onClick={onClose}
+                    aria-label="Chiudi pannello foto reale"
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                    Chiudi
+                  </button>
+                </div>
 
-        <div className="mt-3 flex flex-1 flex-col justify-between gap-2.5">
-          <div>
-            <h4 className="text-xs font-bold tracking-tight text-slate-900 sm:text-sm">
-              {foto.titolo}
-            </h4>
-            <p className="mt-1 text-xs leading-relaxed text-slate-600">
-              {foto.didascalia}
-            </p>
-          </div>
+                <div>
+                  <h4 className="text-sm font-bold tracking-tight text-slate-900">
+                    {foto.titolo}
+                  </h4>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-[13px]">
+                    {foto.didascalia}
+                  </p>
+                </div>
 
-          <div className="space-y-1.5 pt-1">
-            <div className="inline-flex items-center gap-1.5 rounded-md border border-indigo-200/70 bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-700">
-              <Radio className="h-3 w-3 shrink-0" />
-              <span>{foto.applicazioni}</span>
+                <div className="space-y-1.5 pt-0.5">
+                  <div className="inline-flex items-center gap-1.5 rounded-md border border-indigo-200/70 bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-700">
+                    <Radio className="h-3 w-3 shrink-0" />
+                    <span>{foto.applicazioni}</span>
+                  </div>
+                  {foto.autore && (
+                    <p
+                      className="truncate text-[10px] text-slate-400"
+                      title={foto.autore}
+                    >
+                      Foto: {foto.autore}
+                    </p>
+                  )}
+                </div>
+              </div>
             </div>
-            {foto.autore && (
-              <p className="truncate text-[10px] text-slate-400" title={foto.autore}>
-                Foto: {foto.autore}
-              </p>
-            )}
-          </div>
+          </section>
         </div>
-      </section>
+      </div>
 
       {lightboxOpen && (
         <div

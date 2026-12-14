@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react';
-import { Compass, Pause, Play } from 'lucide-react';
+import { Camera, ChevronDown, ChevronUp, Compass, Pause, Play } from 'lucide-react';
 import type { Argomento } from '../types/antenna';
 import {
   CalloutBadge,
@@ -26,6 +26,9 @@ interface AntennaSchematicProps {
   params: Record<string, number>;
   activeParamKey?: string | null;
   hoveredAngleDeg?: number | null;
+  hasRealPhoto?: boolean;
+  isPhotoOpen?: boolean;
+  onTogglePhoto?: () => void;
 }
 
 /* ============================================================================
@@ -2342,6 +2345,9 @@ export function AntennaSchematic({
   params,
   activeParamKey = null,
   hoveredAngleDeg = null,
+  hasRealPhoto = false,
+  isPhotoOpen = false,
+  onTogglePhoto,
 }: AntennaSchematicProps) {
   const uid = useId().replace(/:/g, '');
   const mId = `cad-${uid}`;
@@ -2477,7 +2483,7 @@ export function AntennaSchematic({
   };
 
   return (
-    <section className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+    <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
         <div className="flex items-center gap-2">
           <Compass className="h-4 w-4 text-indigo-600" />
@@ -2486,6 +2492,26 @@ export function AntennaSchematic({
           </h3>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {hasRealPhoto && onTogglePhoto && (
+            <button
+              type="button"
+              onClick={onTogglePhoto}
+              aria-expanded={isPhotoOpen}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
+                isPhotoOpen
+                  ? 'border-indigo-500 bg-indigo-600 text-white shadow-xs hover:bg-indigo-700'
+                  : 'border-indigo-200 bg-indigo-50/70 text-indigo-700 hover:bg-indigo-100'
+              }`}
+            >
+              <Camera className="h-3.5 w-3.5" />
+              {isPhotoOpen ? 'Nascondi foto' : 'Vedi nella realtà'}
+              {isPhotoOpen ? (
+                <ChevronUp className="h-3.5 w-3.5" />
+              ) : (
+                <ChevronDown className="h-3.5 w-3.5" />
+              )}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setIsAnimating((prev) => !prev)}
@@ -2509,7 +2535,7 @@ export function AntennaSchematic({
         </div>
       </div>
 
-      <div className="flex flex-1 items-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50/40">
+      <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-50/40">
         <svg
           viewBox={`0 0 ${VB_W} ${VB_H}`}
           className="block h-auto w-full"
