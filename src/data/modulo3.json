@@ -71,6 +71,13 @@
       "titolo": "Apertura rettangolare su piano assorbente e su piano metallico",
       "spiegazione": "Un'apertura rettangolare a x b su piano assorbente con campo uniforme (E_x, H_y) irradia il prodotto tra il diagramma della sorgente di Huygens (1 + cos(theta)) e il fattore di schiera 2D sinc(beta_xa/2)sinc(beta_yb/2), con direttività D = (4pi/lambda^2)ab (A_eff = A_geom = ab) e rapporto lobo principale/primo secondario di 13.5 dB. Su piano metallico (sigma = inf) con campo TE10 E_ycos(pix'/a), per il teorema delle immagini agiscono solo correnti magnetiche 2M_S nel semispazio anteriore (cos(theta) >= 0): il piano E (phi = pi/2) mantiene andamento sinc (SLL = 13.5 dB), mentre nel piano H (phi = 0) il profilo cosinusoidale abbassa il primo lobo secondario a 23.5 dB e porta A_eff = (8/pi^2)A_geom ~= 0.81A_geom. Il parametro config seleziona: 0 = piano assorbente (uniforme), 1 = piano metallico (TE10).",
       "formula_latex": "E_\\theta \\propto (1+\\cos\\theta)\\frac{\\sin(\\beta_x\\frac{a}{2})}{\\beta_x\\frac{a}{2}}\\frac{\\sin(\\beta_y\\frac{b}{2})}{\\beta_y\\frac{b}{2}}, \\quad D_{ass} = \\frac{4\\pi}{\\lambda^2}ab, \\quad D_{met} = \\frac{8}{\\pi^2}\\frac{4\\pi}{\\lambda^2}ab",
+      "foto_reale": {
+        "url": "/images/antennas/horn-antenna.jpg",
+        "titolo": "Apertura radiante rettangolare a banda larga",
+        "didascalia": "La bocca frontale rettangolare di dimensioni normalizzate a/λ × b/λ irradia la distribuzione di campo trasverso supportata dalla guida d'onda posteriore.",
+        "applicazioni": "Misure EMC, Sonde di campo, Illuminatori in guida d'onda",
+        "autore": "Schwarzbeck Mess-Elektronik (CC BY-SA 3.0)"
+      },
       "parametri": [
         {
           "nome": "a_lambda",
@@ -136,6 +143,13 @@
       "titolo": "Antenna a tromba e guida d'onda troncata",
       "spiegazione": "Una guida d'onda rettangolare troncata si analizza in forma approssimata assumendo sull'apertura i campi imperturbati del modo TE10 (con impedenza Z_TE10 = eta/sqrt(1-(lambda/2a)^2)), oppure rigorosamente imponendo la continuità di H_tan con due funzioni di Green (interna ed esterna). Svasando la guida si ottengono trombe settoriali (piano E o H) e piramidali. Nella tromba settoriale H di apertura a_1 e lunghezza assiale rho_2, il fronte d'onda cilindrico introduce un errore di fase quadratico delta(x') ~= x'^2/(2rho_2). La direttività massima si raggiunge per a_1 ~= sqrt(3lambdarho_2) e b_1 = sqrt(2lambdarho_1), con guadagno della tromba piramidale G = (1/2)(4pi/lambda^2)a_1b_1 e G_Max = (2pi/lambda)rhosqrt(6). Il grafico polare calcola il diagramma nel piano H al variare di a_1/lambda e rho_2/lambda.",
       "formula_latex": "\\delta(x') \\cong \\frac{(x')^2}{2\\rho_2}, \\quad a_1 \\cong \\sqrt{3\\lambda\\rho_2}, \\quad b_1 \\cong \\sqrt{2\\lambda\\rho_1}, \\quad G = \\frac{1}{2}\\frac{4\\pi}{\\lambda^2}a_1 b_1",
+      "foto_reale": {
+        "url": "/images/antennas/horn-antenna.jpg",
+        "titolo": "Antenna a tromba Schwarzbeck BBHA 9120 D",
+        "didascalia": "La sezione in guida d'onda posteriore si raccorda attraverso la svasatura di lunghezze assiali ρ₁, ρ₂ fino all'apertura frontale a₁ × b, controllando l'errore di fase quadratico sul fronte d'onda.",
+        "applicazioni": "Banda X/Ku, Campione di taratura guadagno, Illuminatore per parabole, Camere anecoiche",
+        "autore": "Schwarzbeck Mess-Elektronik (CC BY-SA 3.0)"
+      },
       "parametri": [
         {
           "nome": "a1_lambda",
@@ -211,6 +225,13 @@
       "titolo": "Riflettore piano e riflettore angolare",
       "spiegazione": "Un riflettore piano (alpha = 180°) o angolare (due piani conduttori a diedro con angolo alpha = pi/N) alimentato da un dipolo posto sulla bisettrice a distanza s dal vertice si analizza tramite il Metodo delle Immagini. Per alpha = 90° (N = 2) si generano 3 immagini di polarità alternata disposte su una circonferenza di raggio s attorno al vertice; in generale per alpha = pi/N si hanno 2N - 1 immagini. Sommando il campo del feed e delle immagini nella regione illuminata |phi| <= alpha/2 (e annullando dietro alle pareti) si ottiene il diagramma di radiazione. Il grafico polare mostra il diagramma normalizzato al variare di N (1 => piano 180°, 2 => 90°, 3 => 60°, 4 => 45°) e di s/lambda.",
       "formula_latex": "\\alpha = \\frac{\\pi}{N}, \\quad AF(\\phi) = \\left|\\sum_{m=0}^{2N-1} (-1)^m e^{j\\beta s \\cos\\left(\\phi - \\frac{m\\pi}{N}\\right)}\\right| \\quad \\left(|\\phi| \\le \\frac{\\alpha}{2}\\right)",
+      "foto_reale": {
+        "url": "/images/antennas/corner-reflector.jpg",
+        "titolo": "Antenna a riflettore angolare (diedro a griglia)",
+        "didascalia": "Le due pareti riflettenti formano il diedro di apertura α = 180°/N mentre il dipolo eccitatore è montato sulla bisettrice a distanza s/λ dal vertice.",
+        "applicazioni": "Ponti radio UHF/VHF, Ricezione TV direttiva, Stazioni base settoriali",
+        "autore": "J. S. Brown (Public domain)"
+      },
       "parametri": [
         {
           "nome": "N",
@@ -276,6 +297,13 @@
       "titolo": "Riflettore parabolico (f/d, guadagno ed efficienza di apertura)",
       "spiegazione": "Il paraboloide y^2 + z^2 = 4fx trasforma l'onda sferica di un feed nel fuoco F=(f,0,0) in un'onda piana sull'apertura di diametro d, con semiangolo di apertura cotg(theta_0/2) = 4(f/d). Il guadagno vale G = (4pi/lambda^2)A_eff = (pid/lambda)^2 * eta * exp(-(4pisigma/lambda)^2), dove sigma è la rugosità superficiale RMS e la larghezza del fascio è HPBW ~= 70°(lambda/d). L'efficienza di apertura eta dipende dal compromesso tra spillover (alto per f/d elevati) e taper efficiency (bassa per f/d ridotti): per un feed G_feeder(theta) = G_0cos^n(theta) il massimo (eta ~= 0.81) si ottiene intorno a f/d ~= 0.4-0.6. Il grafico mostra eta in funzione del rapporto f/d.",
       "formula_latex": "\\operatorname{cotg}\\left(\\frac{\\theta_0}{2}\\right) = 4\\frac{f}{d}, \\quad G = \\left(\\frac{\\pi d}{\\lambda}\\right)^2 \\varepsilon_{ap} e^{-(4\\pi\\sigma/\\lambda)^2}, \\quad A_{eff} = \\eta A_{geom}",
+      "foto_reale": {
+        "url": "/images/antennas/parabolic-dish.jpg",
+        "titolo": "Grande riflettore parabolico per comunicazioni satellitari (Raisting)",
+        "didascalia": "La superficie parabolica di grande diametro D/λ e ridotta rugosità σ/λ focalizza le onde piane sull'illuminatore posto alla distanza focale f/D.",
+        "applicazioni": "Telecomunicazioni satellitari, Radioastronomia, Ponti radio ad alto guadagno",
+        "autore": "Richard Bartz (CC BY-SA 2.5)"
+      },
       "parametri": [
         {
           "nome": "n",
@@ -360,6 +388,13 @@
       "titolo": "Antenna patch a microstriscia rettangolare",
       "spiegazione": "Un'antenna patch rettangolare di dimensioni W x L su substrato dielettrico (spessore h << lambda, permittività eps_r) sopra un piano di massa si dimensiona con W = (v_0/(2f_r))sqrt(2/(eps_r+1)), costante efficace eps_reff = (eps_r+1)/2 + ((eps_r-1)/2)(1+12h/W)^(-1/2) e L = v_0/(2f_rsqrt(eps_reff)) - 2Delta_L. Nel modello a cavità (pareti PEC sopra/sotto, PMC sui 4 lati), il modo fondamentale TM_010 (con b = L > a) presenta due slot radianti in fase separate da L: sul piano E (phi = pi/2) il diagramma vale |cos(beta(L/2)*sin(theta))|, mentre sul piano H (phi = 0) vale |cos(theta)sinc(beta(W/2)*sin(theta))|. Il grafico polare mostra il diagramma nei due piani principali.",
       "formula_latex": "W = \\frac{v_0}{2f_r}\\sqrt{\\frac{2}{\\varepsilon_r + 1}}, \\quad L = \\frac{1}{2f_r\\sqrt{\\varepsilon_{reff}\\mu_0\\varepsilon_0}} - 2\\Delta L, \\quad f_\\phi(\\theta) = \\cos\\theta\\frac{\\sin\\left(\\beta\\sin\\theta\\frac{W}{2}\\right)}{\\beta\\sin\\theta\\frac{W}{2}}",
+      "foto_reale": {
+        "url": "/images/antennas/patch-antenna.jpg",
+        "titolo": "Antenna patch a microstriscia su PCB a 2.4 GHz",
+        "didascalia": "La lamina metallica superiore di larghezza W/λ₀ e lunghezza risonante L/λ₀ giace sul substrato dielettrico (ε_r, spessore h/λ₀) sopra il piano di massa ed è alimentata tramite linea a microstriscia.",
+        "applicazioni": "Wi-Fi 2.4/5 GHz, GPS/GNSS, Smartphone, Array planari 5G",
+        "autore": "Serge Nueffer (CC BY-SA 3.0)"
+      },
       "parametri": [
         {
           "nome": "W_lambda",

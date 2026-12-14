@@ -23,6 +23,14 @@ export interface Preset {
   values: Record<string, number>;
 }
 
+export interface FotoReale {
+  url: string;
+  titolo: string;
+  didascalia: string;
+  applicazioni: string;
+  autore?: string;
+}
+
 export interface Argomento {
   id: string;
   titolo: string;
@@ -30,6 +38,7 @@ export interface Argomento {
   formula_latex: string;
   parametri: Parametro[];
   presets?: Preset[];
+  foto_reale?: FotoReale;
   tipo_grafico: TipoGrafico;
   asse_x: Asse;
   asse_y?: Asse;

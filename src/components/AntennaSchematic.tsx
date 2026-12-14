@@ -2477,7 +2477,7 @@ export function AntennaSchematic({
   };
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+    <section className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
         <div className="flex items-center gap-2">
           <Compass className="h-4 w-4 text-indigo-600" />
@@ -2509,7 +2509,7 @@ export function AntennaSchematic({
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-50/40">
+      <div className="flex flex-1 items-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50/40">
         <svg
           viewBox={`0 0 ${VB_W} ${VB_H}`}
           className="block h-auto w-full"

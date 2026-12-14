@@ -6,6 +6,13 @@
       "titolo": "Antenna corta",
       "spiegazione": "Un'antenna filiforme di lunghezza totale 2L elettricamente corta (betaL << 1) presenta una distribuzione di corrente approssimabile come triangolare I(z) = I_msin(beta*(L-|z|)) ~= I_0*(1 - |z|/L). Nell'approssimazione di campo lontano (Fraunhofer, r > 2*(2L)^2/lambda e betazcos(theta) << 1), il campo irradiato è E_theta = jeta/(2lambda)(e^(-jbetar)/r)sin(theta)I_0L, pari alla metà di quello di un dipolo hertziano di lunghezza dl = 2L. La potenza irradiata vale W_r \\= 40pi^2(L/lambda)^2I_0^2, la resistenza di radiazione R_rad \\= 80pi^2*(L/lambda)^2, la direttività D = 1.5, la lunghezza efficace l_eff = L e l'area efficace A_eff = 3lambda^2/(8pi). Il grafico polare mostra l'ampiezza normalizzata |rE_theta| [V].",
       "formula_latex": "I(z) \\cong I_0\\left(1 - \\frac{|z|}{L}\\right), \\quad E_\\theta = j\\eta\\frac{I_0 L}{2\\lambda}\\frac{e^{-j\\beta r}}{r}\\sin\\theta, \\quad R_{rad} = 80\\pi^2\\left(\\frac{L}{\\lambda}\\right)^2",
+      "foto_reale": {
+        "url": "/images/antennas/dipole.jpg",
+        "titolo": "Dipolo filiforme con morsetti di alimentazione centrali",
+        "didascalia": "Quando la semilunghezza elettrica L/λ è inferiore a 0.1, i due bracci simmetrici alimentati al centro con corrente I₀ operano come antenna corta a diagramma toroidale.",
+        "applicazioni": "Sonde di campo elettrico, Misure EMC VHF/UHF, Ricevitori AM/FM",
+        "autore": "Schwarzbeck Mess-Elektronik (CC BY-SA 3.0)"
+      },
       "parametri": [
         {
           "nome": "L_lambda",
@@ -76,6 +83,13 @@
       "titolo": "Dipolo di lunghezza finita",
       "spiegazione": "Per un dipolo filiforme di lunghezza totale l = 2L alimentato al centro, la distribuzione approssimata di corrente è sinusoidale I(z) ~= I_0sin(beta(L - |z|)). Integrando i contributi elementari lungo z si ottiene il diagramma di radiazione f_theta(theta) = |cos(betaLcos(theta)) - cos(betaL)| / |(1 - cos(betaL))sin(theta)|, con betaL = pi*(l/lambda). Al crescere di l/lambda il fascio principale si stringe (per l = lambda la resistenza di radiazione sale a ~2000 Ohm) e oltre l/lambda > 1 compaiono lobi secondari prominenti (es. l = 3lambda/2). Il grafico polare mostra f_theta(theta) al variare di l/lambda.",
       "formula_latex": "I(z) \\cong I_0\\sin\\beta(L-|z|), \\quad f_\\theta(\\theta) = \\frac{\\cos(\\beta L\\cos\\theta) - \\cos(\\beta L)}{(1 - \\cos(\\beta L))\\sin\\theta}",
+      "foto_reale": {
+        "url": "/images/antennas/dipole.jpg",
+        "titolo": "Dipolo simmetrico di riferimento a bracci intercambiabili",
+        "didascalia": "La lunghezza complessiva l/λ dei due stili conduttori determina la distribuzione sinusoidale di corrente e la comparsa dei lobi multipli per l/λ > 1.",
+        "applicazioni": "Taratura laboratori RF, Radiodiffusione VHF/UHF, Radioamatori",
+        "autore": "Schwarzbeck Mess-Elektronik (CC BY-SA 3.0)"
+      },
       "parametri": [
         {
           "nome": "l_lambda",
@@ -140,6 +154,13 @@
       "titolo": "Dipolo a mezz'onda e Monopolo a quarto d'onda",
       "spiegazione": "Nel dipolo a mezz'onda (2L = lambda/2, betaL = pi/2) la corrente è I(z) = I_0cos(betaz) e il diagramma di radiazione vale f(theta) = |cos((pi/2)cos(theta))/sin(theta)|, con W_r = 0.609360I_0^2, R_rad ~= 73 Ohm, D = 1.65, l_eff = lambda/pi e A_eff ~= lambda^2/8. Per il monopolo a quarto d'onda (L = lambda/4) su piano conduttore ideale (PEC), il Principio delle Immagini stabilisce che nel semispazio superiore (cos(theta) >= 0) il campo coincide con quello del dipolo immagine a mezz'onda, mentre la potenza irradiata e la resistenza di radiazione si dimezzano: R_rad = 36.5 Ohm (con direttività raddoppiata D = 3.3). Il parametro piano_massa seleziona il dipolo (0) o il monopolo su PEC (1).",
       "formula_latex": "f(\\theta) = \\frac{\\cos\\left(\\frac{\\pi}{2}\\cos\\theta\\right)}{\\sin\\theta}, \\quad R_{rad}(\\lambda/2) \\cong 73\\,\\Omega, \\quad R_{rad}(\\lambda/4) = \\frac{1}{2}R_{rad}(\\lambda/2) = 36.5\\,\\Omega",
+      "foto_reale": {
+        "url": "/images/antennas/monopole.jpg",
+        "titolo": "Radiatore verticale monopolo su piano di massa",
+        "didascalia": "L'elemento verticale di altezza h = λ/4 si appoggia sul piano di massa conduttore (o rete di radiali interrati), che genera per riflessione il braccio immagine virtuale.",
+        "applicazioni": "Radiodiffusione AM/FM, Veicoli, Stazioni mobili VHF/UHF, IoT",
+        "autore": "Ildar Sagdejev (CC BY-SA 4.0)"
+      },
       "parametri": [
         {
           "nome": "piano_massa",
@@ -214,6 +235,13 @@
       "titolo": "Impedenza d'ingresso Za (metodo della f.e.m. indotta)",
       "spiegazione": "La distribuzione di corrente sinusoidale è adeguata per E, H, W_r e R_rad ma non direttamente per l'impedenza d'ingresso Z_a = R_a + jX_a (che richiede l'equazione integrale di Hallén o metodi variazionali). Applicando il teorema di reciprocità alla superficie cilindrica di raggio a << lambda si ottiene la formula stazionaria della f.e.m. indotta Z_A = -1/I(0)^2 * int E_z(a,z)I(z)dz = 1/I(0)^2 * int int G(z,z')I(z')I(z)dz dz'. Per l = lambda/2 si ha Z_A ~= 73 + j42.5 Ohm, mentre in prossimità di l = lambda si osserva un picco ad alta impedenza (antirisonanza). Il grafico mostra R_a (componente = 0) o X_a (componente = 1) in Ohm in funzione di l/lambda.",
       "formula_latex": "Z_A = -\\frac{1}{I(0)^2}\\int_{-L}^{L} E_z(a,z)I(z)\\,dz = \\frac{1}{I(0)^2}\\int_{-L}^{L}\\int_{-L}^{L} G(z,z')I(z')I(z)\\,dz\\,dz'",
+      "foto_reale": {
+        "url": "/images/antennas/dipole.jpg",
+        "titolo": "Dipolo cilindrico di riferimento con porta coassiale",
+        "didascalia": "Lo spessore finito a/λ dei conduttori cilindrici riduce la pendenza della reattanza X_in vicino alla risonanza l_op ≈ 0.48λ e migliora l'adattamento sulla linea Z₀.",
+        "applicazioni": "Analisi banda passante, Reti di adattamento RF, Balun 1:1",
+        "autore": "Schwarzbeck Mess-Elektronik (CC BY-SA 3.0)"
+      },
       "parametri": [
         {
           "nome": "a_lambda",
@@ -288,6 +316,13 @@
       "titolo": "Dipolo ripiegato",
       "spiegazione": "Il dipolo ripiegato è costituito da due dipoli chiusi a mezz'onda (2L = lambda/2) posti a distanza d << lambda. Scomponendo la corrente nei modi di linea di trasmissione I_u(z) (non radiante) e di antenna I_b(z) (equiversi sui due bracci), si ottiene un campo doppio E_theta(ripiegato) = 2E_theta(lambda/2), medesimo diagramma f_theta(theta), medesima direttività e area efficace, ma potenza irradiata quadrupla W_r = 4W_r(lambda/2). Di conseguenza la resistenza di radiazione si trasforma con rapporto 4: R_r = 4 * 73 = 292 Ohm (o N^273 Ohm per N conduttori). Il grafico polare mostra l'ampiezza relativa del campo |E_theta| rispetto al dipolo semplice.",
       "formula_latex": "E_\\theta(\\text{ripiegato}) = 2E_\\theta(\\lambda/2), \\quad W_r = 4W_r(\\lambda/2), \\quad R_r = 4\\,R_r(\\lambda/2) = 292\\,\\Omega",
+      "foto_reale": {
+        "url": "/images/antennas/folded-dipole.jpg",
+        "titolo": "Dipolo ripiegato a trombone (N_c = 2 conduttori paralleli)",
+        "didascalia": "I due bracci paralleli raccordati alle estremità costituiscono N_c = 2 conduttori equiversi che elevano l'impedenza d'ingresso a ~292 Ω, adatta a linee bilanciate Z₀ = 300 Ω.",
+        "applicazioni": "Ricezione FM 88–108 MHz, Elemento attivo per Yagi-Uda, Antenne TV",
+        "autore": "F1jmm (CC BY-SA 3.0)"
+      },
       "parametri": [
         {
           "nome": "n_conduttori",
@@ -432,6 +467,13 @@
       "titolo": "Schiera a due elementi e Principio di moltiplicazione dei diagrammi",
       "spiegazione": "Una schiera di due dipoli identici spaziati di d lungo l'asse x e alimentati con correnti I_0 e I_0' = kI_0e^(jalpha) produce nel piano x-z (phi = 0) il campo totale E_theta = [jeta/(2lambda)I_0dl(e^(-jbetar)/r)sin(theta)] * [1 + ke^(jalpha)e^(jbetadsin(theta))]. Ciò illustra il Principio di Moltiplicazione dei Diagrammi: E(totale) = [E(singolo elemento nel punto di riferimento)] x [Fattore di Schiera]. Il grafico polare mostra l'ampiezza normalizzata nel piano x-z al variare di k, alpha e d/lambda.",
       "formula_latex": "\\mathbf{E}(\\text{totale}) = [\\mathbf{E}(\\text{singolo elemento})] \\times [\\text{Array Factor}], \\quad AF = \\left|1 + k e^{j\\alpha} e^{j\\beta d \\sin\\theta\\cos\\phi}\\right|",
+      "foto_reale": {
+        "url": "/images/antennas/phased-array.jpg",
+        "titolo": "Prototipo di schiera ad elementi multipli (CSIRO)",
+        "didascalia": "Gli elementi identici disposti a distanza regolare d/λ vengono alimentati con ampiezza relativa k e sfasamento α per modellare il diagramma tramite moltiplicazione dei fattori.",
+        "applicazioni": "Radioastronomia, Collegamenti direttivi, Sintesi di fasci",
+        "autore": "David McClenaghan, CSIRO (CC BY 3.0)"
+      },
       "parametri": [
         {
           "nome": "k",
@@ -497,6 +539,13 @@
       "titolo": "Schiere lineari uniformi (Broadside ed End-fire)",
       "spiegazione": "Una schiera lineare uniforme di N elementi isotropi spaziati di d con sfasamento progressivo alpha presenta fattore di schiera normalizzato AF = |sin(Npsi/2) / (Nsin(psi/2))|, dove psi = betadcos(theta) + alpha. Il massimo principale è a psi = 0 (theta_0 = arccos(-alpha/(betad))): per alpha = 0 si ha il caso broadside (radiazione perpendicolare, theta = pi/2, D ~= 2Nd/lambda), mentre per alpha = -betad si ha il caso end-fire (radiazione lungo l'asse, theta = 0, D ~= 4Nd/lambda). Per d >= lambda compaiono lobi di grating nella regione visibile.",
       "formula_latex": "AF = \\left|\\frac{\\sin\\left(N\\frac{\\psi}{2}\\right)}{\\sin\\left(\\frac{\\psi}{2}\\right)}\\right|, \\quad \\psi = \\beta d\\cos\\theta + \\alpha",
+      "foto_reale": {
+        "url": "/images/antennas/phased-array.jpg",
+        "titolo": "Schiera phased array a passo uniforme (CSIRO)",
+        "didascalia": "La spaziatura costante d/λ tra gli N radiatori consente di passare dalla radiazione broadside (α = 0) allo steering elettronico del lobo variando lo sfasamento α.",
+        "applicazioni": "Stazioni base 5G, Radar a scansione elettronica, Comunicazioni satellitari",
+        "autore": "David McClenaghan, CSIRO (CC BY 3.0)"
+      },
       "parametri": [
         {
           "nome": "N",
@@ -561,6 +610,13 @@
       "titolo": "Schiera binomiale e Sintesi con polinomi di Tchebyscheff",
       "spiegazione": "Nella schiera binomiale a n elementi le correnti seguono il triangolo di Tartaglia (|E| = |(1 + e^(jpsi))^(n-1)|), eliminando i lobi secondari se d < lambda/2 (D ~= 1.7sqrt(n)). La sintesi di Dolph-Tchebyscheff risolve il problema ottimo di minimizzare la larghezza del lobo principale fissato il rapporto b tra lobo principale e lobi secondari (tutti di pari livello): posto m = n - 1, T_m(x_0) = b => x_0 = cosh(acosh(b)/m) e x = x_0cos(psi/2). Per b molto grande il diagramma tende a quello binomiale. Il grafico polare mostra |T_m(x_0cos(psi/2))|/b in funzione di theta.",
       "formula_latex": "|E_{bin}| = \\left|(1 + e^{j\\psi})^{n-1}\\right|, \\quad x = x_0\\cos\\left(\\frac{\\psi}{2}\\right), \\quad x_0 = \\cosh\\left(\\frac{\\cosh^{-1} b}{n-1}\\right)",
+      "foto_reale": {
+        "url": "/images/antennas/phased-array.jpg",
+        "titolo": "Schiera multi-elemento con alimentazione pesata (CSIRO)",
+        "didascalia": "Dosando le ampiezze di alimentazione sugli n elementi spaziati di d/λ, la rete di distribuzione riduce i lobi laterali al livello desiderato b rispetto al lobo principale.",
+        "applicazioni": "Radar a bassi lobi laterali, Antenne MIMO, Sistemi anti-interferenza",
+        "autore": "David McClenaghan, CSIRO (CC BY 3.0)"
+      },
       "parametri": [
         {
           "nome": "n",
@@ -625,6 +681,13 @@
       "titolo": "Polinomio di Schelkunoff, Sintesi di Fourier e Schiere 2D",
       "spiegazione": "Nel metodo di Schelkunoff, posto z = e^(jpsi), il fattore di schiera è un polinomio |E| = |(z-z_1)...(z-z_{n-1})| i cui zeri producono nulli di radiazione se |z_k|=1 e la fase cade nella regione visibile Delta_psi = 2betad. Nella sintesi di Fourier (n = 2m+1, simmetria centrale, d = lambda/2), i coefficienti di corrente corrispondono alla serie di Fourier troncata della funzione di diagramma desiderata F(psi). Estendendo a una griglia planare rettangolare M x N sul piano x-y, il fattore di schiera normalizzato è il prodotto dei fattori lungo x e y: (AF)_n = [sin(Mpsi_x/2)/(Msin(psi_x/2))] * [sin(Npsi_y/2)/(N*sin(psi_y/2))]. Il grafico polare mostra |(AF)_n| al variare di theta nel piano di taglio phi.",
       "formula_latex": "(AF)n = \\left[\\frac{1}{M}\\frac{\\sin\\left(\\frac{M}{2}\\psi_x\\right)}{\\sin\\left(\\frac{\\psi_x}{2}\\right)}\\right]\\left[\\frac{1}{N}\\frac{\\sin\\left(\\frac{N}{2}\\psi_y\\right)}{\\sin\\left(\\frac{\\psi_y}{2}\\right)}\\right], \\quad |E|=\\left|\\prod{k=1}^{n-1}(z-z_k)\\right|",
+      "foto_reale": {
+        "url": "/images/antennas/phased-array.jpg",
+        "titolo": "Schiera planare bidimensionale Nx × Ny (CSIRO)",
+        "didascalia": "La disposizione a griglia bidimensionale degli elementi con passi d_x/λ e d_y/λ consente di stringere il fascio simultaneamente nei due piani principali E ed H.",
+        "applicazioni": "Array focalizzatori, Radar AESA 3D, Terminali satellitari piatti",
+        "autore": "David McClenaghan, CSIRO (CC BY 3.0)"
+      },
       "parametri": [
         {
           "nome": "N_x",
@@ -700,6 +763,13 @@
       "titolo": "Antenna ad elica (Modo normale e Modo assiale)",
       "spiegazione": "L'antenna ad elica è composta da N spire avvolte con circonferenza C = pi*D e passo S. In modo normale (C << lambda) irradia trasversalmente (broadside, sin(theta)) con polarizzazione ellittica/circolare. In modo assiale (C ~= lambda, S ~= lambda/4) l'elica su piano di massa irradia lungo l'asse (end-fire) con polarizzazione circolare e direttività elevata, descritta dalla condizione di Hansen-Woodyard con fattore di elemento cos(theta) per cos(theta) >= 0.",
       "formula_latex": "E_{\\text{norm}}(\\theta) \\propto \\sin\\theta, \\quad E_{\\text{ax}}(\\theta) = \\cos\\theta \\cdot \\sin\\left(\\frac{\\pi}{2N}\\right)\\frac{\\sin(N\\psi/2)}{\\sin(\\psi/2)}, \\quad \\psi = 2\\pi\\frac{S}{\\lambda}(\\cos\\theta - 1) - \\frac{\\pi}{N}",
+      "foto_reale": {
+        "url": "/images/antennas/helical-antenna.jpg",
+        "titolo": "Antenna ad elica assiale su piano di massa",
+        "didascalia": "Sono ben visibili il riflettore posteriore circolare, le N spire avvolte con passo assiale S/λ e la circonferenza C/λ ≈ 1 che produce polarizzazione circolare lungo l'asse.",
+        "applicazioni": "Telemetria spaziale, Satelliti meteo/CubeSat, Collegamenti polarizzazione circolare",
+        "autore": "Kingbastard (CC BY-SA 3.0)"
+      },
       "parametri": [
         {
           "nome": "mode",
@@ -774,6 +844,13 @@
       "titolo": "Schiera con elementi passivi e Antenna Yagi-Uda",
       "spiegazione": "L'antenna Yagi-Uda è una schiera end-fire parassita costituita da un dipolo alimentato (z = 0), un riflettore posteriore (z = -d_refl) e N_dir direttori anteriori spaziati di d_dir. Le correnti indotte sugli elementi parassiti presentano uno sfasamento progressivo alpha che rinforza l'irradiazione in avanti (theta = 0) e attenua il lobo posteriore. Nel Piano H il diagramma coincide con il fattore di schiera; nel Piano E è moltiplicato per il fattore di elemento del dipolo a mezz'onda.",
       "formula_latex": "AF(\\theta) = \\frac{1}{N_{\\text{dir}}+2}\\left|e^{-j(\\beta d_{\\text{refl}}\\cos\\theta + \\alpha)} + 1 + \\sum_{k=1}^{N_{\\text{dir}}} e^{jk(\\beta d_{\\text{dir}}\\cos\\theta + \\alpha)}\\right|",
+      "foto_reale": {
+        "url": "/images/antennas/yagi-uda.jpg",
+        "titolo": "Antenna direttiva Yagi-Uda montata su traliccio",
+        "didascalia": "Lungo il boom metallico si distinguono l'elemento riflettore posteriore (più lungo, a distanza d_refl), il dipolo alimentato e la serie di N_dir direttori anteriori spaziati di d_dir.",
+        "applicazioni": "Ponti VHF/UHF, Ricezione TV terrestre, Radioastronomia amatoriale, EME",
+        "autore": "Rob Pearce (CC BY 2.0)"
+      },
       "parametri": [
         {
           "nome": "N_dir",
@@ -849,6 +926,13 @@
       "titolo": "Digital Beamforming (Beam Steering adattivo)",
       "spiegazione": "Nel beamforming digitale, ciascuno degli N elementi della schiera lineare è controllato da un peso complesso w_n = a_n e^(-j*n*beta*d*sin(theta_0)) per orientare elettronicamente il fascio principale verso l'angolo theta_0 (beam steering). Applicando una finestratura in ampiezza di Hamming (taper = 1), i lobi secondari vengono fortemente attenuati a fronte di un leggero allargamento del fascio principale.",
       "formula_latex": "AF(\\theta) = \\frac{\\left|\\sum_{n=0}^{N-1} w_n e^{jn\\beta d(\\sin\\theta - \\sin\\theta_0)}\\right|}{\\sum_{n=0}^{N-1} w_n}, \\quad w_n = 0.54 - 0.46\\cos\\left(\\frac{2\\pi n}{N-1}\\right)",
+      "foto_reale": {
+        "url": "/images/antennas/phased-array.jpg",
+        "titolo": "Schiera phased array digitale a controllo di fase (CSIRO)",
+        "didascalia": "Ogni elemento dell'array spaziato di d/λ riceve un peso digitale complesso w_n (ampiezza di tapering e fase progressiva) per puntare il fascio a θ₀ senza parti mobili.",
+        "applicazioni": "Massive MIMO 5G/6G, Multi-beam tracking, Radar adattivi",
+        "autore": "David McClenaghan, CSIRO (CC BY 3.0)"
+      },
       "parametri": [
         {
           "nome": "N",

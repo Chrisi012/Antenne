@@ -6,6 +6,13 @@
       "titolo": "Superfici Riconfigurabili (RIS) e Metasuperfici",
       "spiegazione": "Una Reconfigurable Intelligent Surface (RIS) è composta da N_cells meta-atomi spaziati di p/lambda che introducono un gradiente di fase programmabile Delta_phi lungo la superficie. Secondo la legge di Snell generalizzata, sin(theta_r) - sin(theta_i) = (lambda/(2pi)) * (dphi/dx), un'onda incidente all'angolo theta_i viene riflessa in modo anomalo verso l'angolo desiderato theta_r nel semispazio anteriore (cos(theta) >= 0).",
       "formula_latex": "\\sin\\theta_r - \\sin\\theta_i = \\frac{\\lambda}{2\\pi}\\frac{d\\phi}{dx}, \\quad \\Delta\\phi = 2\\pi\\frac{p}{\\lambda}(\\sin\\theta_r - \\sin\\theta_i)",
+      "foto_reale": {
+        "url": "/images/antennas/metasurface-ris.jpg",
+        "titolo": "Metasuperficie planare a risonatori sub-wavelength (NIST)",
+        "didascalia": "La griglia periodica di N_cells elementi metallici stampati con passo p/λ < 0.5 controlla localmente la fase di riflessione ΔΦ per deviare il fronte d'onda incidente θ_i verso l'angolo anomalo θ_r.",
+        "applicazioni": "6G Smart Radio Environments, Beamforming passivo, Onde millimetriche",
+        "autore": "National Institute of Standards and Technology (Public domain)"
+      },
       "parametri": [
         {
           "nome": "N_cells",
@@ -81,6 +88,13 @@
       "titolo": "Equazione del Radar e Radar Cross Section (RCS)",
       "spiegazione": "L'equazione del radar monostatico esprime la potenza ricevuta P_r in funzione della potenza trasmessa P_t, del guadagno d'antenna G, della lunghezza d'onda lambda, della sezione equivalente radar (RCS) sigma del bersaglio e della distanza R. A causa della doppia propagazione in andata e ritorno, la potenza ricevuta decade con la quarta potenza della distanza (1/R^4). Il grafico mostra P_r in dBm al variare della distanza R in km.",
       "formula_latex": "P_r = \\frac{P_t G^2 \\lambda^2 \\sigma}{(4\\pi)^3 R^4}, \\quad P_{r,\\text{dBm}} = 10\\log_{10}(P_r \\cdot 1000)",
+      "foto_reale": {
+        "url": "/images/antennas/radar-antenna.jpg",
+        "titolo": "Antenna radar rotante ad alto guadagno",
+        "didascalia": "L'ampia apertura riflettente genera un fascio stretto di guadagno G alla frequenza operativa f, concentrando la potenza impulsiva P_t e raccogliendo l'eco retrodiffuso proporzionale alla RCS σ del bersaglio.",
+        "applicazioni": "Controllo traffico aereo, Sorveglianza navale, Radar meteorologici e banda X",
+        "autore": "US Army (Public domain)"
+      },
       "parametri": [
         {
           "nome": "Pt_kW",

@@ -6,6 +6,7 @@ import { LiveMetricsBar } from './LiveMetricsBar';
 import { ParameterControls } from './ParameterControls';
 import { TopicChart } from './TopicChart';
 import { AntennaSchematic } from './AntennaSchematic';
+import { RealAntennaCard } from './RealAntennaCard';
 
 interface TopicViewProps {
   moduleName: string;
@@ -26,11 +27,13 @@ export function TopicView({ moduleName, argomento }: TopicViewProps) {
   );
   const [activeParamKey, setActiveParamKey] = useState<string | null>(null);
   const [hoveredAngleDeg, setHoveredAngleDeg] = useState<number | null>(null);
+  const [photoHidden, setPhotoHidden] = useState(false);
 
   useEffect(() => {
     setParams(buildDefaults(argomento));
     setActiveParamKey(null);
     setHoveredAngleDeg(null);
+    setPhotoHidden(false);
   }, [argomento]);
 
   const handleParamChange = (name: string, value: number) => {
@@ -51,8 +54,10 @@ export function TopicView({ moduleName, argomento }: TopicViewProps) {
     setParams(buildDefaults(argomento));
   };
 
+  const showRealPhoto = Boolean(argomento.foto_reale) && !photoHidden;
+
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="mx-auto max-w-7xl space-y-6">
       {/* Header, Explanation, Main Formula & Live Metrics */}
       <header className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
         <div className="mb-1 text-xs font-semibold tracking-wider text-indigo-600 uppercase">
@@ -87,12 +92,31 @@ export function TopicView({ moduleName, argomento }: TopicViewProps) {
       {/* Chart + Controls Grid */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <div className="space-y-6 xl:col-span-8">
-          <AntennaSchematic
-            argomento={argomento}
-            params={params}
-            activeParamKey={activeParamKey}
-            hoveredAngleDeg={hoveredAngleDeg}
-          />
+          {showRealPhoto && argomento.foto_reale ? (
+            <div className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-12">
+              <div className="md:col-span-7">
+                <AntennaSchematic
+                  argomento={argomento}
+                  params={params}
+                  activeParamKey={activeParamKey}
+                  hoveredAngleDeg={hoveredAngleDeg}
+                />
+              </div>
+              <div className="md:col-span-5">
+                <RealAntennaCard
+                  foto={argomento.foto_reale}
+                  onImageError={() => setPhotoHidden(true)}
+                />
+              </div>
+            </div>
+          ) : (
+            <AntennaSchematic
+              argomento={argomento}
+              params={params}
+              activeParamKey={activeParamKey}
+              hoveredAngleDeg={hoveredAngleDeg}
+            />
+          )}
           <TopicChart
             argomento={argomento}
             params={params}

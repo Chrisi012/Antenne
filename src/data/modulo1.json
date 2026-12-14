@@ -560,6 +560,13 @@
       "titolo": "Spira circolare (Dipolo magnetico)",
       "spiegazione": "Una spira circolare di raggio a percorsa da corrente costante I_0 è equivalente a un dipolo magnetico lungo l'asse normale al piano della spira. Per spire elettricamente piccole (a << lambda), il campo irradiato ha andamento E_phi proportional sin(theta) e resistenza di radiazione R_rad ~= 20pi^2(beta*a)^4. Per raggi arbitrari a/lambda, la distribuzione angolare in campo lontano segue la funzione di Bessel del primo tipo J_1(beta*a*sin(theta)) con beta = 2pi/lambda; al crescere di a/lambda compaiono lobi secondari e nulli.",
       "formula_latex": "E_\\phi \\propto I_0\\,J_1(\\beta a\\sin\\theta), \\quad E_\\phi \\cong \\frac{\\eta\\beta^2 a^2 I_0}{4r}\\sin\\theta\\;(a\\ll\\lambda), \\quad R_{rad} \\cong 20\\pi^2(\\beta a)^4",
+      "foto_reale": {
+        "url": "/images/antennas/loop-antenna.jpg",
+        "titolo": "Antenna a spira magnetica accordata (tubo da 100 mm)",
+        "didascalia": "L'anello conduttore circolare di grande sezione definisce il raggio normalizzato a/λ, percorso dalla corrente uniforme I₀ e accoppiato tramite il piccolo loop di alimentazione e il condensatore di sintonia.",
+        "applicazioni": "HF/VHF, Radiogoniometria, Ricezione compatta ad alto Q",
+        "autore": "Petermaerki (CC BY-SA 4.0)"
+      },
       "parametri": [
         {
           "nome": "a_lambda",
