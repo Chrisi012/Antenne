@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { BookOpen, Sigma } from 'lucide-react';
 import type { Argomento } from '../types/antenna';
 import { KatexFormula } from './KatexFormula';
+import { LiveMetricsBar } from './LiveMetricsBar';
 import { ParameterControls } from './ParameterControls';
 import { TopicChart } from './TopicChart';
 import { AntennaSchematic } from './AntennaSchematic';
@@ -23,13 +24,27 @@ export function TopicView({ moduleName, argomento }: TopicViewProps) {
   const [params, setParams] = useState<Record<string, number>>(() =>
     buildDefaults(argomento)
   );
+  const [activeParamKey, setActiveParamKey] = useState<string | null>(null);
+  const [hoveredAngleDeg, setHoveredAngleDeg] = useState<number | null>(null);
 
   useEffect(() => {
     setParams(buildDefaults(argomento));
+    setActiveParamKey(null);
+    setHoveredAngleDeg(null);
   }, [argomento]);
 
   const handleParamChange = (name: string, value: number) => {
     setParams((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleApplyPreset = (presetValues: Record<string, number>) => {
+    const next = buildDefaults(argomento);
+    for (const p of argomento.parametri ?? []) {
+      if (typeof presetValues[p.nome] === 'number' && Number.isFinite(presetValues[p.nome])) {
+        next[p.nome] = Math.min(p.max, Math.max(p.min, presetValues[p.nome]));
+      }
+    }
+    setParams(next);
   };
 
   const handleReset = () => {
@@ -38,7 +53,7 @@ export function TopicView({ moduleName, argomento }: TopicViewProps) {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      {/* Header & Explanation */}
+      {/* Header, Explanation, Main Formula & Live Metrics */}
       <header className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
         <div className="mb-1 text-xs font-semibold tracking-wider text-indigo-600 uppercase">
           {moduleName}
@@ -64,19 +79,35 @@ export function TopicView({ moduleName, argomento }: TopicViewProps) {
             </div>
           </div>
         )}
+
+        {/* Live Metrics Bar */}
+        <LiveMetricsBar argomento={argomento} params={params} />
       </header>
 
       {/* Chart + Controls Grid */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <div className="space-y-6 xl:col-span-8">
-          <AntennaSchematic argomento={argomento} params={params} />
-          <TopicChart argomento={argomento} params={params} />
+          <AntennaSchematic
+            argomento={argomento}
+            params={params}
+            activeParamKey={activeParamKey}
+            hoveredAngleDeg={hoveredAngleDeg}
+          />
+          <TopicChart
+            argomento={argomento}
+            params={params}
+            onHoverAngle={setHoveredAngleDeg}
+          />
         </div>
         <div className="xl:col-span-4">
           <ParameterControls
             parametri={argomento.parametri}
+            presets={argomento.presets}
             values={params}
+            activeParamKey={activeParamKey}
             onChange={handleParamChange}
+            onApplyPreset={handleApplyPreset}
+            onActiveParamChange={setActiveParamKey}
             onReset={handleReset}
           />
         </div>

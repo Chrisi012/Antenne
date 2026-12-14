@@ -48,6 +48,24 @@
           "default": 40
         }
       ],
+      "presets": [
+        {
+          "label": "Riflessione anomala -20° → +40°",
+          "values": { "N_cells": 16, "dx_lambda": 0.25, "theta_i_deg": -20, "theta_r_deg": 40 }
+        },
+        {
+          "label": "Riflessione speculare (Snell)",
+          "values": { "N_cells": 16, "dx_lambda": 0.25, "theta_i_deg": -30, "theta_r_deg": 30 }
+        },
+        {
+          "label": "Retro-riflessione (-30° → -30°)",
+          "values": { "N_cells": 24, "dx_lambda": 0.25, "theta_i_deg": -30, "theta_r_deg": -30 }
+        },
+        {
+          "label": "RIS ad alta risoluzione (N=48)",
+          "values": { "N_cells": 48, "dx_lambda": 0.25, "theta_i_deg": -15, "theta_r_deg": 55 }
+        }
+      ],
       "tipo_grafico": "polare_2d",
       "asse_x": {
         "nome": "theta",
@@ -103,6 +121,24 @@
           "max": 100,
           "step": 0.5,
           "default": 5
+        }
+      ],
+      "presets": [
+        {
+          "label": "Banda X — Aereo caccia (5 m²)",
+          "values": { "Pt_kW": 50, "G_dBi": 30, "f_GHz": 10, "sigma_m2": 5 }
+        },
+        {
+          "label": "Stealth (σ=0.01 m²)",
+          "values": { "Pt_kW": 200, "G_dBi": 38, "f_GHz": 10, "sigma_m2": 0.01 }
+        },
+        {
+          "label": "Radar navale S-band (3 GHz)",
+          "values": { "Pt_kW": 100, "G_dBi": 32, "f_GHz": 3.0, "sigma_m2": 20 }
+        },
+        {
+          "label": "Target esteso (σ=100 m²)",
+          "values": { "Pt_kW": 50, "G_dBi": 30, "f_GHz": 5.5, "sigma_m2": 100 }
         }
       ],
       "tipo_grafico": "cartesiano_2d",

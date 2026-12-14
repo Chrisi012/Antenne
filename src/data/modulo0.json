@@ -1,0 +1,365 @@
+{
+  "modulo": "0. Fondamenti di Elettromagnetismo",
+  "argomenti": [
+    {
+      "id": "maxwell_mezzi_onda_piana",
+      "titolo": "Equazioni di Maxwell e Onda piana in mezzo con perdite",
+      "spiegazione": "Dalle equazioni di Maxwell nel dominio dei fasori per un mezzo lineare, omogeneo e isotropo (LHI) con permittività eps = eps_0*eps_r, permeabilità mu = mu_0*mu_r e conduttività sigma, l'equazione di Helmholtz fornisce la costante di propagazione complessa gamma = alpha + j*beta = sqrt(j*omega*mu*(sigma + j*omega*eps)). La tangente di perdita tan(delta) = sigma/(omega*eps) distingue i dielettrici a basse perdite (tan(delta) << 1) dai buoni conduttori (tan(delta) >> 1), determinando l'attenuazione e^(-alpha*z) e la profondità di penetrazione delta = 1/alpha. Il grafico mostra la componente istantanea normalizzata E(z)/E_0 = e^(-alpha*z)*cos(beta*z) lungo la direzione di propagazione z [m].",
+      "formula_latex": "\\gamma = \\alpha + j\\beta = \\sqrt{j\\omega\\mu(\\sigma + j\\omega\\varepsilon)}, \\quad \\tan\\delta = \\frac{\\sigma}{\\omega\\varepsilon}, \\quad E(z) = E_0 e^{-\\alpha z}\\cos(\\beta z)",
+      "parametri": [
+        {
+          "nome": "f_MHz",
+          "simbolo_latex": "f",
+          "descrizione": "Frequenza dell'onda piana",
+          "unita": "MHz",
+          "min": 1,
+          "max": 3000,
+          "step": 10,
+          "default": 100
+        },
+        {
+          "nome": "eps_r",
+          "simbolo_latex": "\\varepsilon_r",
+          "descrizione": "Permittività dielettrica relativa del mezzo",
+          "unita": "adim",
+          "min": 1,
+          "max": 81,
+          "step": 0.5,
+          "default": 4.0
+        },
+        {
+          "nome": "sigma",
+          "simbolo_latex": "\\sigma",
+          "descrizione": "Conduttività elettrica del mezzo",
+          "unita": "S/m",
+          "min": 0,
+          "max": 5.0,
+          "step": 0.01,
+          "default": 0.02
+        },
+        {
+          "nome": "mu_r",
+          "simbolo_latex": "\\mu_r",
+          "descrizione": "Permeabilità magnetica relativa del mezzo",
+          "unita": "adim",
+          "min": 1,
+          "max": 10,
+          "step": 0.5,
+          "default": 1.0
+        }
+      ],
+      "presets": [
+        {
+          "label": "Vuoto / Aria (senza perdite)",
+          "values": { "f_MHz": 300, "eps_r": 1.0, "sigma": 0.0, "mu_r": 1.0 }
+        },
+        {
+          "label": "Dielettrico FR-4 (basse perdite)",
+          "values": { "f_MHz": 500, "eps_r": 4.4, "sigma": 0.02, "mu_r": 1.0 }
+        },
+        {
+          "label": "Terreno umido (intermedio)",
+          "values": { "f_MHz": 100, "eps_r": 15.0, "sigma": 0.05, "mu_r": 1.0 }
+        },
+        {
+          "label": "Acqua di mare (buon conduttore)",
+          "values": { "f_MHz": 100, "eps_r": 81.0, "sigma": 4.0, "mu_r": 1.0 }
+        }
+      ],
+      "tipo_grafico": "cartesiano_2d",
+      "asse_x": {
+        "nome": "z",
+        "min": 0,
+        "max": 2,
+        "punti": 360
+      },
+      "funzione_js": "const { f_MHz, eps_r, sigma, mu_r } = params; const omega = 2 * Math.PI * f_MHz * 1e6; const eps0 = 8.8541878e-12; const mu0 = 4 * Math.PI * 1e-7; const eps = eps0 * Math.max(eps_r, 1); const mu = mu0 * Math.max(mu_r, 1); const tanD = sigma / Math.max(omega * eps, 1e-18); const root = Math.sqrt(1 + tanD * tanD); const alpha = omega * Math.sqrt(((mu * eps) / 2) * (root - 1)); const beta = omega * Math.sqrt(((mu * eps) / 2) * (root + 1)); return Math.exp(-alpha * x) * Math.cos(beta * x);"
+    },
+    {
+      "id": "condizioni_contorno_riflessione",
+      "titolo": "Condizioni al contorno, Riflessione e Onda stazionaria",
+      "spiegazione": "All'interfaccia z = 0 tra due mezzi privi di perdite con impedenze intrinseche eta_1 = eta_0/sqrt(eps_r1) ed eta_2 = eta_0/sqrt(eps_r2), la continuità delle componenti tangenziali E_tan e H_tan impone il coefficiente di riflessione Gamma = (eta_2 - eta_1)/(eta_2 + eta_1) e di trasmissione tau = 1 + Gamma. Nel caso limite di conduttore perfetto (PEC, sigma -> inf) il campo tangenziale totale si annulla (Gamma = -1). La sovrapposizione tra onda incidente e riflessa nel Mezzo 1 (z <= 0) genera un'onda parzialmente stazionaria con rapporto VSWR = (1+|Gamma|)/(1-|Gamma|). Il grafico mostra |E_1(z)|/E_0 in funzione della posizione normalizzata z/lambda_1.",
+      "formula_latex": "\\Gamma = \\frac{\\eta_2 - \\eta_1}{\\eta_2 + \\eta_1}, \\quad \\tau = 1 + \\Gamma, \\quad \\frac{|E_1(z)|}{E_0} = \\left|e^{-j\\beta_1 z} + \\Gamma e^{+j\\beta_1 z}\\right|",
+      "parametri": [
+        {
+          "nome": "eps_r1",
+          "simbolo_latex": "\\varepsilon_{r1}",
+          "descrizione": "Permittività relativa del Mezzo 1 (incidenza)",
+          "unita": "adim",
+          "min": 1,
+          "max": 20,
+          "step": 0.5,
+          "default": 1.0
+        },
+        {
+          "nome": "eps_r2",
+          "simbolo_latex": "\\varepsilon_{r2}",
+          "descrizione": "Permittività relativa del Mezzo 2 (trasmissione)",
+          "unita": "adim",
+          "min": 1,
+          "max": 81,
+          "step": 0.5,
+          "default": 9.0
+        },
+        {
+          "nome": "pec_mode",
+          "simbolo_latex": "\\text{PEC}",
+          "descrizione": "0 = Interfaccia dielettrica, 1 = Conduttore Elettrico Perfetto (Gamma = -1)",
+          "unita": "adim",
+          "min": 0,
+          "max": 1,
+          "step": 1,
+          "default": 0
+        },
+        {
+          "nome": "f_GHz",
+          "simbolo_latex": "f",
+          "descrizione": "Frequenza dell'onda incidente",
+          "unita": "GHz",
+          "min": 0.5,
+          "max": 10,
+          "step": 0.5,
+          "default": 3.0
+        }
+      ],
+      "presets": [
+        {
+          "label": "Adattato (Aria → Aria)",
+          "values": { "eps_r1": 1.0, "eps_r2": 1.0, "pec_mode": 0, "f_GHz": 3.0 }
+        },
+        {
+          "label": "Aria → Vetro (εr=4)",
+          "values": { "eps_r1": 1.0, "eps_r2": 4.0, "pec_mode": 0, "f_GHz": 3.0 }
+        },
+        {
+          "label": "Aria → Acqua (εr=81)",
+          "values": { "eps_r1": 1.0, "eps_r2": 81.0, "pec_mode": 0, "f_GHz": 3.0 }
+        },
+        {
+          "label": "Conduttore Perfetto (PEC, Γ=-1)",
+          "values": { "eps_r1": 1.0, "eps_r2": 9.0, "pec_mode": 1, "f_GHz": 3.0 }
+        }
+      ],
+      "tipo_grafico": "cartesiano_2d",
+      "asse_x": {
+        "nome": "z_lambda",
+        "min": -2.0,
+        "max": 0.0,
+        "punti": 360
+      },
+      "funzione_js": "const { eps_r1, eps_r2, pec_mode } = params; const eta0 = 120 * Math.PI; const eta1 = eta0 / Math.sqrt(Math.max(eps_r1, 1)); const eta2 = eta0 / Math.sqrt(Math.max(eps_r2, 1)); const gamma = pec_mode >= 0.5 ? -1 : (eta2 - eta1) / (eta2 + eta1); return Math.sqrt(Math.max(0, 1 + gamma * gamma + 2 * gamma * Math.cos(4 * Math.PI * x)));"
+    },
+    {
+      "id": "teorema_poynting_energia",
+      "titolo": "Teorema di Poynting e Flusso di Potenza Media",
+      "spiegazione": "Dal teorema di Poynting complesso, il flusso medio di potenza elettromagnetica trasportata per unità di superficie è dato dalla parte reale del vettore di Poynting complesso: S_av = (1/2) Re{E x H*}. In un mezzo dissipativo con tangente di perdita tan(delta), il campo magnetico H è sfasato di theta_eta = (1/2)atan(tan(delta)) rispetto a E e la densità di potenza decade esponenzialmente come S(z) = (|E_0|^2 / (2|eta|)) * cos(theta_eta) * e^(-2*alpha*z), cedendo energia al mezzo sotto forma di potenza dissipata per effetto Joule P_d = (1/2)sigma|E|^2. Il grafico mostra S(z) [W/m^2] in funzione della profondità z [m].",
+      "formula_latex": "\\vec{S}_{\\text{av}} = \\frac{1}{2}\\Re\\{\\vec{E}\\times\\vec{H}^*\\}, \\quad S(z) = \\frac{|E_0|^2}{2|\\eta|}\\cos\\theta_\\eta\\, e^{-2\\alpha z}",
+      "parametri": [
+        {
+          "nome": "E_0",
+          "simbolo_latex": "E_0",
+          "descrizione": "Ampiezza del campo elettrico incidente in z = 0",
+          "unita": "V/m",
+          "min": 1,
+          "max": 100,
+          "step": 1,
+          "default": 20
+        },
+        {
+          "nome": "eps_r",
+          "simbolo_latex": "\\varepsilon_r",
+          "descrizione": "Permittività dielettrica relativa del mezzo",
+          "unita": "adim",
+          "min": 1,
+          "max": 20,
+          "step": 0.5,
+          "default": 2.2
+        },
+        {
+          "nome": "tan_d",
+          "simbolo_latex": "\\tan\\delta",
+          "descrizione": "Tangente di perdita del mezzo",
+          "unita": "adim",
+          "min": 0,
+          "max": 2.0,
+          "step": 0.02,
+          "default": 0.1
+        },
+        {
+          "nome": "f_GHz",
+          "simbolo_latex": "f",
+          "descrizione": "Frequenza operativa",
+          "unita": "GHz",
+          "min": 0.3,
+          "max": 10,
+          "step": 0.1,
+          "default": 1.0
+        }
+      ],
+      "presets": [
+        {
+          "label": "Vuoto (Poynting costante)",
+          "values": { "E_0": 20, "eps_r": 1.0, "tan_d": 0.0, "f_GHz": 1.0 }
+        },
+        {
+          "label": "PTFE basse perdite",
+          "values": { "E_0": 20, "eps_r": 2.1, "tan_d": 0.02, "f_GHz": 2.4 }
+        },
+        {
+          "label": "Tessuto biologico (2.4 GHz)",
+          "values": { "E_0": 20, "eps_r": 18.0, "tan_d": 0.36, "f_GHz": 2.4 }
+        },
+        {
+          "label": "Assorbitore EM elevato",
+          "values": { "E_0": 20, "eps_r": 6.0, "tan_d": 1.2, "f_GHz": 3.0 }
+        }
+      ],
+      "tipo_grafico": "cartesiano_2d",
+      "asse_x": {
+        "nome": "z",
+        "min": 0,
+        "max": 1.0,
+        "punti": 300
+      },
+      "funzione_js": "const { E_0, eps_r, tan_d, f_GHz } = params; const eta0 = 120 * Math.PI; const eps0 = 8.8541878e-12; const mu0 = 4 * Math.PI * 1e-7; const eps = eps0 * Math.max(eps_r, 1); const omega = 2 * Math.PI * f_GHz * 1e9; const root = Math.sqrt(1 + tan_d * tan_d); const etaMag = (eta0 / Math.sqrt(Math.max(eps_r, 1))) * Math.pow(root, -0.5); const thetaEta = 0.5 * Math.atan(tan_d); const alpha = omega * Math.sqrt(((mu0 * eps) / 2) * (root - 1)); return ((E_0 * E_0) / (2 * etaMag)) * Math.cos(thetaEta) * Math.exp(-2 * alpha * x);"
+    },
+    {
+      "id": "dipolo_hertziano_campi",
+      "titolo": "Dipolo Hertziano: Campo Vicino Reattivo vs Campo Lontano",
+      "spiegazione": "I campi esatti del dipolo elettrico elementare (hertziano) contengono termini in 1/r^3 (quasistatici), 1/r^2 (induzione) e 1/r (radiazione). Il rapporto tra il campo elettrico trasverso e quello magnetico definisce l'impedenza d'onda locale Z_w(r) = E_theta/H_phi = eta_0 * [1 + 1/(jkr) - 1/(kr)^2] / [1 + 1/(jkr)]. Nella zona reattiva (kr << 1, r < lambda/(2pi) ~= 0.159*lambda) prevale l'energia reattiva capacitiva immagazzinata (|Z_w| >> eta_0); oltre r >> lambda/(2pi) il campo diventa localmente un'onda TEM piana con |Z_w| -> eta_0 ~= 377 Ohm. Il grafico mostra |Z_w(r)| [Ohm] al variare della distanza normalizzata r/lambda.",
+      "formula_latex": "Z_w(r) = \\frac{E_\\theta}{H_\\phi} = \\eta_0 \\frac{1 + \\frac{1}{jkr} - \\frac{1}{(kr)^2}}{1 + \\frac{1}{jkr}}, \\quad r_{\\text{confine}} = \\frac{\\lambda}{2\\pi} \\approx 0.159\\lambda",
+      "parametri": [
+        {
+          "nome": "r_lambda",
+          "simbolo_latex": "r/\\lambda",
+          "descrizione": "Distanza normalizzata di osservazione (riferimento live)",
+          "unita": "adim",
+          "min": 0.02,
+          "max": 3.0,
+          "step": 0.01,
+          "default": 0.16
+        },
+        {
+          "nome": "theta_deg",
+          "simbolo_latex": "\\theta",
+          "descrizione": "Angolo polare rispetto all'asse del dipolo",
+          "unita": "deg",
+          "min": 10,
+          "max": 90,
+          "step": 5,
+          "default": 90
+        },
+        {
+          "nome": "dl_lambda",
+          "simbolo_latex": "dl/\\lambda",
+          "descrizione": "Lunghezza elettrica del dipolo elementare",
+          "unita": "adim",
+          "min": 0.01,
+          "max": 0.1,
+          "step": 0.01,
+          "default": 0.05
+        },
+        {
+          "nome": "I_0",
+          "simbolo_latex": "I_0",
+          "descrizione": "Ampiezza della corrente impressa",
+          "unita": "A",
+          "min": 0.5,
+          "max": 5.0,
+          "step": 0.5,
+          "default": 1.0
+        }
+      ],
+      "presets": [
+        {
+          "label": "Campo Vicino Reattivo (r=0.05λ)",
+          "values": { "r_lambda": 0.05, "theta_deg": 90, "dl_lambda": 0.05, "I_0": 1.0 }
+        },
+        {
+          "label": "Confine r = λ/2π (0.16λ)",
+          "values": { "r_lambda": 0.16, "theta_deg": 90, "dl_lambda": 0.05, "I_0": 1.0 }
+        },
+        {
+          "label": "Campo Lontano TEM (r=1.0λ)",
+          "values": { "r_lambda": 1.0, "theta_deg": 90, "dl_lambda": 0.05, "I_0": 1.0 }
+        },
+        {
+          "label": "Zona Radiale (θ=30°, r=0.1λ)",
+          "values": { "r_lambda": 0.1, "theta_deg": 30, "dl_lambda": 0.05, "I_0": 1.0 }
+        }
+      ],
+      "tipo_grafico": "cartesiano_2d",
+      "asse_x": {
+        "nome": "r_lambda",
+        "min": 0.03,
+        "max": 2.0,
+        "punti": 350
+      },
+      "funzione_js": "void params; const kr = 2 * Math.PI * Math.max(x, 0.01); const num = Math.hypot(1 - 1 / (kr * kr), -1 / kr); const den = Math.hypot(1, -1 / kr); return (120 * Math.PI * num) / den;"
+    },
+    {
+      "id": "onda_piana_polarizzazione_ellisse",
+      "titolo": "Onda Piana: Ellisse di Polarizzazione, Axial Ratio e Verso",
+      "spiegazione": "Un'onda piana che si propaga lungo +z ha vettore campo elettrico istantaneo e(t) = E_x0*cos(omega*t)*x + E_y0*cos(omega*t + Delta_phi)*y. Nel piano trasverso x-y la punta del vettore descrive in generale un'ellisse caratterizzata dall'Axial Ratio AR = OA/OB >= 1 (0 dB per polarizzazione circolare, inf per lineare), dall'angolo di inclinazione tau e dal verso di rotazione secondo la convenzione IEEE (RHCP per Delta_phi < 0, LHCP per Delta_phi > 0 osservando l'onda allontanarsi lungo +z). Il grafico mostra il modulo istantaneo |e(t)| [V/m] lungo un intero periodo omega*t in [0°, 360°], dove il rapporto tra massimo e minimo coincide con AR.",
+      "formula_latex": "\\vec{e}(t) = E_{x0}\\cos(\\omega t)\\,\\hat{x} + E_{y0}\\cos(\\omega t + \\Delta\\phi)\\,\\hat{y}, \\quad AR = \\frac{OA}{OB}",
+      "parametri": [
+        {
+          "nome": "E_x0",
+          "simbolo_latex": "E_{x0}",
+          "descrizione": "Ampiezza della componente lungo x",
+          "unita": "V/m",
+          "min": 0,
+          "max": 2.0,
+          "step": 0.1,
+          "default": 1.0
+        },
+        {
+          "nome": "E_y0",
+          "simbolo_latex": "E_{y0}",
+          "descrizione": "Ampiezza della componente lungo y",
+          "unita": "V/m",
+          "min": 0,
+          "max": 2.0,
+          "step": 0.1,
+          "default": 1.0
+        },
+        {
+          "nome": "delta_phi_deg",
+          "simbolo_latex": "\\Delta\\phi",
+          "descrizione": "Sfasamento relativo tra E_y ed E_x (IEEE: -90° RHCP, +90° LHCP)",
+          "unita": "deg",
+          "min": -180,
+          "max": 180,
+          "step": 5,
+          "default": -90
+        }
+      ],
+      "presets": [
+        {
+          "label": "Lineare (Δφ=0°)",
+          "values": { "E_x0": 1.0, "E_y0": 1.0, "delta_phi_deg": 0 }
+        },
+        {
+          "label": "Circolare RHCP (Δφ=-90°)",
+          "values": { "E_x0": 1.0, "E_y0": 1.0, "delta_phi_deg": -90 }
+        },
+        {
+          "label": "Circolare LHCP (Δφ=+90°)",
+          "values": { "E_x0": 1.0, "E_y0": 1.0, "delta_phi_deg": 90 }
+        },
+        {
+          "label": "Ellittica 2:1",
+          "values": { "E_x0": 2.0, "E_y0": 1.0, "delta_phi_deg": -90 }
+        }
+      ],
+      "tipo_grafico": "cartesiano_2d",
+      "asse_x": {
+        "nome": "omega_t_deg",
+        "min": 0,
+        "max": 360,
+        "punti": 360
+      },
+      "funzione_js": "const { E_x0, E_y0, delta_phi_deg } = params; const wt = (x * Math.PI) / 180; const dp = (delta_phi_deg * Math.PI) / 180; const ex = E_x0 * Math.cos(wt); const ey = E_y0 * Math.cos(wt + dp); return Math.hypot(ex, ey);"
+    }
+  ]
+}

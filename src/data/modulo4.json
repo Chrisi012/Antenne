@@ -26,6 +26,44 @@
           "max": 6500,
           "step": 10,
           "default": 6370
+        },
+        {
+          "nome": "h_t",
+          "simbolo_latex": "h_t",
+          "descrizione": "Altezza dell'antenna trasmittente",
+          "unita": "m",
+          "min": 5,
+          "max": 200,
+          "step": 5,
+          "default": 40
+        },
+        {
+          "nome": "h_r",
+          "simbolo_latex": "h_r",
+          "descrizione": "Altezza dell'antenna ricevente",
+          "unita": "m",
+          "min": 2,
+          "max": 100,
+          "step": 2,
+          "default": 10
+        }
+      ],
+      "presets": [
+        {
+          "label": "Standard ITU-R (k=4/3)",
+          "values": { "k": 1.33, "R_0": 6370, "h_t": 40, "h_r": 10 }
+        },
+        {
+          "label": "Sub-standard critico (k=2/3)",
+          "values": { "k": 0.67, "R_0": 6370, "h_t": 40, "h_r": 10 }
+        },
+        {
+          "label": "Terra quasi piatta (k=2.5)",
+          "values": { "k": 2.5, "R_0": 6370, "h_t": 40, "h_r": 10 }
+        },
+        {
+          "label": "Torre alta 150 m",
+          "values": { "k": 1.33, "R_0": 6370, "h_t": 150, "h_r": 30 }
         }
       ],
       "tipo_grafico": "cartesiano_2d",
@@ -72,6 +110,44 @@
           "max": 100,
           "step": 1,
           "default": 40
+        },
+        {
+          "nome": "h_t",
+          "simbolo_latex": "h_t",
+          "descrizione": "Altezza del terminale TX",
+          "unita": "m",
+          "min": 5,
+          "max": 150,
+          "step": 5,
+          "default": 30
+        },
+        {
+          "nome": "h_r",
+          "simbolo_latex": "h_r",
+          "descrizione": "Altezza del terminale RX",
+          "unita": "m",
+          "min": 5,
+          "max": 150,
+          "step": 5,
+          "default": 20
+        }
+      ],
+      "presets": [
+        {
+          "label": "Ponte 10 GHz (40 km)",
+          "values": { "k": 1, "lambda": 0.03, "r": 40, "h_t": 30, "h_r": 20 }
+        },
+        {
+          "label": "Link 5 GHz (15 km)",
+          "values": { "k": 1, "lambda": 0.06, "r": 15, "h_t": 25, "h_r": 25 }
+        },
+        {
+          "label": "UHF 1 GHz (λ=0.3 m)",
+          "values": { "k": 1, "lambda": 0.3, "r": 20, "h_t": 40, "h_r": 30 }
+        },
+        {
+          "label": "2° Ellissoide (k=2)",
+          "values": { "k": 2, "lambda": 0.03, "r": 40, "h_t": 35, "h_r": 25 }
         }
       ],
       "tipo_grafico": "cartesiano_2d",
@@ -118,6 +194,34 @@
           "max": 1.0,
           "step": 0.05,
           "default": 0.3
+        },
+        {
+          "nome": "Gamma_s",
+          "simbolo_latex": "|\\Gamma_s|",
+          "descrizione": "Modulo del coefficiente di riflessione del suolo (1 = PEC)",
+          "unita": "adim",
+          "min": 0.2,
+          "max": 1.0,
+          "step": 0.05,
+          "default": 1.0
+        }
+      ],
+      "presets": [
+        {
+          "label": "Cellulare 1 GHz (PEC)",
+          "values": { "h_t": 20, "h_r": 2, "lambda": 0.3, "Gamma_s": 1.0 }
+        },
+        {
+          "label": "Suolo reale (|Γ|=0.6)",
+          "values": { "h_t": 20, "h_r": 2, "lambda": 0.3, "Gamma_s": 0.6 }
+        },
+        {
+          "label": "Microcella bassa (ht=8 m)",
+          "values": { "h_t": 8, "h_r": 1.5, "lambda": 0.15, "Gamma_s": 0.85 }
+        },
+        {
+          "label": "Ponte alto (ht=50 m)",
+          "values": { "h_t": 50, "h_r": 10, "lambda": 0.5, "Gamma_s": 1.0 }
         }
       ],
       "tipo_grafico": "cartesiano_2d",
@@ -127,12 +231,12 @@
         "max": 2000,
         "punti": 400
       },
-      "funzione_js": "const { h_t, h_r, lambda } = params; if (x <= 0 || lambda <= 0) return 0; const arg = (2 * Math.PI * h_t * h_r) / (lambda * x); return 2 * Math.abs(Math.sin(arg));"
+      "funzione_js": "const { h_t, h_r, lambda, Gamma_s } = params; if (x <= 0 || lambda <= 0) return 0; const arg = (2 * Math.PI * h_t * h_r) / (lambda * x); const g = Gamma_s ?? 1.0; return Math.sqrt(Math.max(0, 1 + g * g - 2 * g * Math.cos(2 * arg)));"
     },
     {
       "id": "multipath_path_loss_urbano",
       "titolo": "Propagazione multipath e attenuazione in ambiente urbano",
-      "spiegazione": "In ambiente urbano complesso la propagazione avviene per cammini multipli (segnale diretto, riflesso dagli edifici, diffratto dai tetti, diffuso e guidato nei canyon stradali), generando figure di interferenza stazionaria e un'ampia dispersione angolare attorno al terminale utente. Rispetto allo spazio libero (Friis: W_R2 = W_T1*(lambda/(4pir))^2G_1G_2, in cui il path loss cresce con pendenza ~20log10(r)), le misure in condizioni NLOS urbane mostrano un'attenuazione proporzionale a r^4 (pendenza ~40log10(r)), cui si somma la perdita di penetrazione negli edifici crescente con la frequenza. Il grafico mostra l'attenuazione di tratta [dB] in funzione della distanza r [m].",
+      "spiegazione": "In ambiente urbano complesso la propagazione avviene per cammini multipli (segnale diretto, riflesso dagli edifici, diffratto dai tetti, diffuso e guidato nei canyon stradali), generando figure di interferenza stazionaria e un'ampia dispersione angolare attorno al terminale utente. Rispetto allo spazio libero (Friis: W_R2 = W_T1*(lambda/(4pir))^2G_1G_2, in cui il path loss cresce con pendenza ~20log10(r)), le misure in condizioni NLOS urbane mostrano un'attenuazione proporzionale a r^4 (pendenza ~40log10(r)), cui si somma la perdita di penetrazione negli edifici crescente con la frequenza e il guadagno d'altezza delle antenne. Il grafico mostra l'attenuazione di tratta [dB] in funzione della distanza r [m].",
       "formula_latex": "W_{R2} = W_{T1}\\left(\\frac{\\lambda}{4\\pi r}\\right)^2 G_1 G_2, \\quad PL_{FS} \\sim 20\\log_{10} r, \\quad PL_{NLOS} \\sim 40\\log_{10} r",
       "parametri": [
         {
@@ -164,6 +268,44 @@
           "max": 50,
           "step": 5,
           "default": 0
+        },
+        {
+          "nome": "h_t",
+          "simbolo_latex": "h_t",
+          "descrizione": "Altezza stazione radio base (BS)",
+          "unita": "m",
+          "min": 10,
+          "max": 80,
+          "step": 5,
+          "default": 30
+        },
+        {
+          "nome": "h_r",
+          "simbolo_latex": "h_r",
+          "descrizione": "Altezza terminale mobile (UE)",
+          "unita": "m",
+          "min": 1.5,
+          "max": 10.0,
+          "step": 0.5,
+          "default": 1.5
+        }
+      ],
+      "presets": [
+        {
+          "label": "Spazio libero LOS (γ=2)",
+          "values": { "lambda": 0.33, "esponente": 2.0, "L_pen": 0, "h_t": 30, "h_r": 1.5 }
+        },
+        {
+          "label": "Urbano NLOS (γ=4)",
+          "values": { "lambda": 0.33, "esponente": 4.0, "L_pen": 0, "h_t": 30, "h_r": 1.5 }
+        },
+        {
+          "label": "Indoor profondo (L_pen=25 dB)",
+          "values": { "lambda": 0.16, "esponente": 4.0, "L_pen": 25, "h_t": 30, "h_r": 1.5 }
+        },
+        {
+          "label": "5G 3.5 GHz (λ=0.08 m)",
+          "values": { "lambda": 0.08, "esponente": 3.5, "L_pen": 15, "h_t": 25, "h_r": 1.5 }
         }
       ],
       "tipo_grafico": "cartesiano_2d",
@@ -173,7 +315,7 @@
         "max": 10000,
         "punti": 300
       },
-      "funzione_js": "const { lambda, esponente, L_pen } = params; if (x <= 0 || lambda <= 0) return 0; const r0 = 100; const pl0 = 20 * Math.log10((4 * Math.PI * r0) / lambda); return pl0 + 10 * esponente * Math.log10(x / r0) + L_pen;"
+      "funzione_js": "const { lambda, esponente, L_pen, h_t, h_r } = params; if (x <= 0 || lambda <= 0) return 0; const r0 = 100; const pl0 = 20 * Math.log10((4 * Math.PI * r0) / lambda); const heightGain = 10 * Math.log10(Math.max((h_t ?? 30) * (h_r ?? 1.5), 1) / 45); return pl0 + 10 * esponente * Math.log10(x / r0) + L_pen - heightGain;"
     }
   ]
 }

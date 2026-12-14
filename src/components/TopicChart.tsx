@@ -1,6 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Plotly from 'plotly.js-dist-min';
 import createPlotlyComponent from 'react-plotly.js/factory';
+import type { PlotlyHoverEvent } from 'react-plotly.js/factory';
+import { Pin, X } from 'lucide-react';
 import type { Argomento } from '../types/antenna';
 import {
   DB_FLOOR,
@@ -19,13 +21,33 @@ const Plot = createPlotlyComponent(Plotly);
 interface TopicChartProps {
   argomento: Argomento;
   params: Record<string, number>;
+  onHoverAngle?: (angleDeg: number | null) => void;
 }
 
 type PolarScale = 'linear' | 'db';
 type PolarViewMode = 'polar_2d' | 'spherical_3d' | 'eh_surface_3d';
 
+type ChartSnapshot =
+  | {
+      kind: 'cartesian';
+      x: number[];
+      y: (number | null)[];
+    }
+  | {
+      kind: 'polar';
+      thetaDeg: number[];
+      rLinear: number[];
+      rDb: number[];
+      rLinearE?: number[];
+      rDbE?: number[];
+    };
+
 const AXIS_LABELS: Record<string, string> = {
   r: 'Distanza r',
+  z: 'Distanza di propagazione z [m]',
+  z_lambda: 'Posizione normalizzata z / λ',
+  r_lambda: 'Distanza normalizzata r / λ',
+  omega_t_deg: 'Fase temporale ωt [°]',
   theta: 'Angolo θ [rad]',
   theta_1: 'Larghezza fascio θ₁ [rad]',
   theta_a: 'Angolo antenna θₐ [rad]',
@@ -58,30 +80,90 @@ function evalCornerAxisAF(sLambda: number, nOrder: number): number {
   return Math.sqrt(re * re + im * im);
 }
 
-export function TopicChart({ argomento, params }: TopicChartProps) {
+export function TopicChart({ argomento, params, onHoverAngle }: TopicChartProps) {
   const [polarScale, setPolarScale] = useState<PolarScale>('linear');
   const [polarViewMode, setPolarViewMode] = useState<PolarViewMode>('polar_2d');
   const [multiSCompare, setMultiSCompare] = useState(false);
+  const [snapshot, setSnapshot] = useState<ChartSnapshot | null>(null);
+
+  useEffect(() => {
+    setSnapshot(null);
+  }, [argomento.id]);
+
+  const handleFixSnapshot = () => {
+    if (argomento.tipo_grafico === 'cartesiano_2d') {
+      const res = evaluateCartesian(argomento, params);
+      if (!res.error) {
+        setSnapshot({ kind: 'cartesian', x: res.x, y: res.y });
+      }
+      return;
+    }
+    if (argomento.tipo_grafico === 'polare_2d') {
+      const res = evaluatePolar(argomento, params);
+      if (res.error) return;
+      const resE = argomento.funzione_js_piano_e
+        ? evaluatePolar(argomento, params, argomento.funzione_js_piano_e)
+        : null;
+      setSnapshot({
+        kind: 'polar',
+        thetaDeg: res.thetaDeg,
+        rLinear: res.rLinear,
+        rDb: res.rDb,
+        rLinearE: resE && !resE.error ? resE.rLinear : undefined,
+        rDbE: resE && !resE.error ? resE.rDb : undefined,
+      });
+    }
+  };
+
+  const canSnapshot =
+    argomento.tipo_grafico === 'cartesiano_2d' ||
+    (argomento.tipo_grafico === 'polare_2d' &&
+      polarViewMode === 'polar_2d' &&
+      !(argomento.id === 'riflettore_piano_angolare' && multiSCompare));
 
   const chartContent = useMemo(() => {
     if (argomento.tipo_grafico === 'cartesiano_2d') {
       const res = evaluateCartesian(argomento, params);
       if (res.error) return { error: res.error };
 
+      const hasSnap = snapshot?.kind === 'cartesian';
+      const traces: Record<string, unknown>[] = [];
+      if (hasSnap) {
+        traces.push({
+          type: 'scatter',
+          mode: 'lines',
+          name: 'Riferimento (Snapshot)',
+          x: snapshot.x,
+          y: snapshot.y,
+          line: { color: '#f97316', width: 2, dash: 'dash' },
+          hovertemplate: `Rif. · ${argomento.asse_x.nome}: %{x:.4g}<br>Valore: %{y:.4g}<extra></extra>`,
+        });
+      }
+      traces.push({
+        type: 'scatter',
+        mode: 'lines',
+        name: 'Curva attiva',
+        x: res.x,
+        y: res.y,
+        line: { color: '#4f46e5', width: 2.5 },
+        hovertemplate: `${argomento.asse_x.nome}: %{x:.4g}<br>Valore: %{y:.4g}<extra></extra>`,
+      });
+
       return {
-        data: [
-          {
-            type: 'scatter',
-            mode: 'lines',
-            x: res.x,
-            y: res.y,
-            line: { color: '#4f46e5', width: 2.5 },
-            hovertemplate: `${argomento.asse_x.nome}: %{x:.4g}<br>Valore: %{y:.4g}<extra></extra>`,
-          },
-        ],
+        data: traces,
         layout: {
           autosize: true,
-          margin: { l: 64, r: 24, t: 24, b: 56 },
+          showlegend: hasSnap,
+          legend: hasSnap
+            ? {
+                orientation: 'h',
+                x: 0.5,
+                xanchor: 'center',
+                y: -0.22,
+                font: { size: 11, color: '#334155' },
+              }
+            : undefined,
+          margin: { l: 64, r: 24, t: 24, b: hasSnap ? 68 : 56 },
           paper_bgcolor: 'transparent',
           plot_bgcolor: '#ffffff',
           xaxis: {
@@ -288,22 +370,50 @@ export function TopicChart({ argomento, params }: TopicChartProps) {
       if (resE?.error) return { error: resE.error };
 
       const rValues = isDb ? res.rDb : res.rLinear;
+      const hasSnap = snapshot?.kind === 'polar';
 
-      const traces: Record<string, unknown>[] = [
-        {
+      const traces: Record<string, unknown>[] = [];
+
+      if (hasSnap) {
+        traces.push({
           type: 'scatterpolar',
           mode: 'lines',
-          name: hasPianoE ? 'Piano H (φ=0°)' : 'Diagramma',
-          theta: res.thetaDeg,
-          r: rValues,
-          fill: 'toself',
-          fillcolor: 'rgba(79, 70, 229, 0.14)',
-          line: { color: '#4f46e5', width: 2.3 },
+          name: 'Riferimento (Snapshot)',
+          theta: snapshot.thetaDeg,
+          r: isDb ? snapshot.rDb : snapshot.rLinear,
+          line: { color: '#f97316', width: 2.1, dash: 'dash' },
           hovertemplate: isDb
-            ? `${hasPianoE ? 'Piano H · ' : ''}θ: %{theta:.1f}°<br>Livello: %{r:.2f} dB<extra></extra>`
-            : `${hasPianoE ? 'Piano H · ' : ''}θ: %{theta:.1f}°<br>Ampiezza: %{r:.4g}<extra></extra>`,
-        },
-      ];
+            ? 'Rif. (Snapshot) · θ: %{theta:.1f}°<br>Livello: %{r:.2f} dB<extra></extra>'
+            : 'Rif. (Snapshot) · θ: %{theta:.1f}°<br>Ampiezza: %{r:.4g}<extra></extra>',
+        });
+        if (hasPianoE && snapshot.rLinearE && snapshot.rDbE) {
+          traces.push({
+            type: 'scatterpolar',
+            mode: 'lines',
+            name: 'Rif. Piano E (Snapshot)',
+            theta: snapshot.thetaDeg,
+            r: isDb ? snapshot.rDbE : snapshot.rLinearE,
+            line: { color: '#94a3b8', width: 1.7, dash: 'dot' },
+            hovertemplate: isDb
+              ? 'Rif. Piano E · θ: %{theta:.1f}°<br>Livello: %{r:.2f} dB<extra></extra>'
+              : 'Rif. Piano E · θ: %{theta:.1f}°<br>Ampiezza: %{r:.4g}<extra></extra>',
+          });
+        }
+      }
+
+      traces.push({
+        type: 'scatterpolar',
+        mode: 'lines',
+        name: hasPianoE ? 'Piano H (φ=0°)' : 'Diagramma',
+        theta: res.thetaDeg,
+        r: rValues,
+        fill: 'toself',
+        fillcolor: 'rgba(79, 70, 229, 0.14)',
+        line: { color: '#4f46e5', width: 2.3 },
+        hovertemplate: isDb
+          ? `${hasPianoE ? 'Piano H · ' : ''}θ: %{theta:.1f}°<br>Livello: %{r:.2f} dB<extra></extra>`
+          : `${hasPianoE ? 'Piano H · ' : ''}θ: %{theta:.1f}°<br>Ampiezza: %{r:.4g}<extra></extra>`,
+      });
 
       if (hasPianoE && resE) {
         traces.push({
@@ -321,6 +431,7 @@ export function TopicChart({ argomento, params }: TopicChartProps) {
         });
       }
 
+      const showPolLegend = hasPianoE || hasSnap;
       return {
         subtitle: hasPianoE
           ? `Confronto Piani Principali 2D: Piano H (φ=0°) e Piano E (φ=90°) · ${argomento.asse_x.punti} punti`
@@ -328,8 +439,8 @@ export function TopicChart({ argomento, params }: TopicChartProps) {
         data: traces,
         layout: {
           autosize: true,
-          showlegend: hasPianoE,
-          legend: hasPianoE
+          showlegend: showPolLegend,
+          legend: showPolLegend
             ? {
                 orientation: 'h',
                 x: 0.5,
@@ -338,7 +449,7 @@ export function TopicChart({ argomento, params }: TopicChartProps) {
                 font: { size: 11, color: '#334155' },
               }
             : undefined,
-          margin: { l: 48, r: 48, t: 36, b: hasPianoE ? 52 : 36 },
+          margin: { l: 48, r: 48, t: 36, b: showPolLegend ? 56 : 36 },
           paper_bgcolor: 'transparent',
           polar: {
             bgcolor: '#ffffff',
@@ -410,7 +521,31 @@ export function TopicChart({ argomento, params }: TopicChartProps) {
         },
       },
     };
-  }, [argomento, params, polarScale, polarViewMode, multiSCompare]);
+  }, [argomento, params, polarScale, polarViewMode, multiSCompare, snapshot]);
+
+  const handlePlotHover = (ev: PlotlyHoverEvent) => {
+    if (!onHoverAngle) return;
+    const pt = ev.points?.[0];
+    if (!pt) return;
+    if (argomento.tipo_grafico === 'polare_2d' && polarViewMode === 'polar_2d') {
+      if (typeof pt.theta === 'number' && Number.isFinite(pt.theta)) {
+        onHoverAngle(pt.theta);
+      }
+      return;
+    }
+    if (
+      argomento.tipo_grafico === 'cartesiano_2d' &&
+      typeof pt.x === 'number' &&
+      Number.isFinite(pt.x)
+    ) {
+      const xName = argomento.asse_x.nome;
+      if (xName === 'theta' || xName === 'theta_a' || xName === 'theta_1') {
+        onHoverAngle((pt.x * 180) / Math.PI);
+      } else if (xName === 'omega_t_deg') {
+        onHoverAngle(pt.x);
+      }
+    }
+  };
 
   const cornerAxisChart = useMemo(() => {
     if (argomento.id !== 'riflettore_piano_angolare') return null;
@@ -516,8 +651,36 @@ export function TopicChart({ argomento, params }: TopicChartProps) {
           <p className="text-xs text-slate-500">{subtitle}</p>
         </div>
 
-        {argomento.tipo_grafico === 'polare_2d' && (
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {canSnapshot && (
+            <div className="inline-flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleFixSnapshot}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
+                  snapshot
+                    ? 'border-orange-300 bg-orange-50 text-orange-700 hover:bg-orange-100'
+                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                }`}
+              >
+                <Pin className="h-3.5 w-3.5" />
+                {snapshot ? 'Aggiorna confronto' : 'Fissa confronto'}
+              </button>
+              {snapshot && (
+                <button
+                  type="button"
+                  onClick={() => setSnapshot(null)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
+                >
+                  <X className="h-3.5 w-3.5" />
+                  Rimuovi confronto
+                </button>
+              )}
+            </div>
+          )}
+
+          {argomento.tipo_grafico === 'polare_2d' && (
+            <div className="flex flex-wrap items-center gap-2">
             <div
               className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5"
               role="group"
@@ -605,7 +768,8 @@ export function TopicChart({ argomento, params }: TopicChartProps) {
               </div>
             )}
           </div>
-        )}
+          )}
+        </div>
       </div>
 
       {'error' in chartContent && chartContent.error ? (
@@ -624,6 +788,8 @@ export function TopicChart({ argomento, params }: TopicChartProps) {
               modeBarButtonsToRemove: ['lasso2d', 'select2d'],
             }}
             useResizeHandler
+            onHover={handlePlotHover}
+            onUnhover={() => onHoverAngle?.(null)}
             style={{ width: '100%', height: '100%' }}
           />
         </div>

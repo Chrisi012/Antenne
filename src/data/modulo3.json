@@ -26,6 +26,34 @@
           "max": 1.0,
           "step": 0.1,
           "default": 1.0
+        },
+        {
+          "nome": "E_0",
+          "simbolo_latex": "E_0",
+          "descrizione": "Ampiezza del campo tangenziale sulla superficie S",
+          "unita": "V/m",
+          "min": 0.5,
+          "max": 5.0,
+          "step": 0.5,
+          "default": 1.0
+        }
+      ],
+      "presets": [
+        {
+          "label": "Sorgente di Huygens (wJ=wM=1)",
+          "values": { "w_J": 1.0, "w_M": 1.0, "E_0": 1.0 }
+        },
+        {
+          "label": "Solo elettrica (wJ=1, wM=0)",
+          "values": { "w_J": 1.0, "w_M": 0.0, "E_0": 1.0 }
+        },
+        {
+          "label": "Solo magnetica (wJ=0, wM=1)",
+          "values": { "w_J": 0.0, "w_M": 1.0, "E_0": 1.0 }
+        },
+        {
+          "label": "Sbilanciata (wJ=1, wM=0.5)",
+          "values": { "w_J": 1.0, "w_M": 0.5, "E_0": 2.0 }
         }
       ],
       "tipo_grafico": "polare_2d",
@@ -41,7 +69,7 @@
     {
       "id": "apertura_rettangolare",
       "titolo": "Apertura rettangolare su piano assorbente e su piano metallico",
-      "spiegazione": "Un'apertura rettangolare a x b su piano assorbente con campo uniforme (E_x, H_y) irradia il prodotto tra il diagramma della sorgente di Huygens (1 + cos(theta)) e il fattore di schiera 2D sinc(beta_xa/2)sinc(beta_yb/2), con direttività D = (4pi/lambda^2)ab (A_eff = A_geom = ab) e rapporto lobo principale/primo secondario di 13.5 dB. Su piano metallico (sigma = inf) con campo TE10 E_ycos(pix'/a), per il teorema delle immagini agiscono solo correnti magnetiche 2M_S nel semispazio anteriore (cos(theta) >= 0): il piano E (phi = pi/2) mantiene andamento sinc (SLL = 13.5 dB), mentre nel piano H (phi = 0) il profilo cosinusoidale abbassa il primo lobo secondario a 23.5 dB e porta A_eff = (8/pi^2)A_geom ~= 0.81A_geom. Il parametro config seleziona: 0 = piano assorbente (piano E), 1 = piano metallico (piano E), 2 = piano metallico (piano H).",
+      "spiegazione": "Un'apertura rettangolare a x b su piano assorbente con campo uniforme (E_x, H_y) irradia il prodotto tra il diagramma della sorgente di Huygens (1 + cos(theta)) e il fattore di schiera 2D sinc(beta_xa/2)sinc(beta_yb/2), con direttività D = (4pi/lambda^2)ab (A_eff = A_geom = ab) e rapporto lobo principale/primo secondario di 13.5 dB. Su piano metallico (sigma = inf) con campo TE10 E_ycos(pix'/a), per il teorema delle immagini agiscono solo correnti magnetiche 2M_S nel semispazio anteriore (cos(theta) >= 0): il piano E (phi = pi/2) mantiene andamento sinc (SLL = 13.5 dB), mentre nel piano H (phi = 0) il profilo cosinusoidale abbassa il primo lobo secondario a 23.5 dB e porta A_eff = (8/pi^2)A_geom ~= 0.81A_geom. Il parametro config seleziona: 0 = piano assorbente (uniforme), 1 = piano metallico (TE10).",
       "formula_latex": "E_\\theta \\propto (1+\\cos\\theta)\\frac{\\sin(\\beta_x\\frac{a}{2})}{\\beta_x\\frac{a}{2}}\\frac{\\sin(\\beta_y\\frac{b}{2})}{\\beta_y\\frac{b}{2}}, \\quad D_{ass} = \\frac{4\\pi}{\\lambda^2}ab, \\quad D_{met} = \\frac{8}{\\pi^2}\\frac{4\\pi}{\\lambda^2}ab",
       "parametri": [
         {
@@ -73,6 +101,24 @@
           "max": 1,
           "step": 1,
           "default": 0
+        }
+      ],
+      "presets": [
+        {
+          "label": "Piano assorbente (3λ×2λ)",
+          "values": { "a_lambda": 3.0, "b_lambda": 2.0, "config": 0 }
+        },
+        {
+          "label": "Guida TE10 su PEC (3λ×2λ)",
+          "values": { "a_lambda": 3.0, "b_lambda": 2.0, "config": 1 }
+        },
+        {
+          "label": "Apertura ampia (6λ×4λ)",
+          "values": { "a_lambda": 6.0, "b_lambda": 4.0, "config": 1 }
+        },
+        {
+          "label": "Fessura stretta (1.5λ×0.2λ)",
+          "values": { "a_lambda": 1.5, "b_lambda": 0.2, "config": 1 }
         }
       ],
       "tipo_grafico": "polare_2d",
@@ -132,6 +178,24 @@
           "default": 6.0
         }
       ],
+      "presets": [
+        {
+          "label": "Fig. 13.10 Balanis (a1=5.5λ, b=0.25λ, ρ2=6λ)",
+          "values": { "a1_lambda": 5.5, "b_lambda": 0.25, "rho2_lambda": 6.0, "rho1_lambda": 6.0 }
+        },
+        {
+          "label": "Svasatura Ottima",
+          "values": { "a1_lambda": 4.25, "b_lambda": 3.45, "rho2_lambda": 6.0, "rho1_lambda": 6.0 }
+        },
+        {
+          "label": "Guida aperta (ρ2=50λ)",
+          "values": { "a1_lambda": 3.0, "b_lambda": 2.0, "rho2_lambda": 50.0, "rho1_lambda": 50.0 }
+        },
+        {
+          "label": "Forte errore di fase (a1=8λ, ρ2=3λ)",
+          "values": { "a1_lambda": 8.0, "b_lambda": 4.0, "rho2_lambda": 3.0, "rho1_lambda": 3.0 }
+        }
+      ],
       "tipo_grafico": "polare_2d",
       "asse_x": {
         "nome": "theta",
@@ -167,6 +231,34 @@
           "max": 1.2,
           "step": 0.05,
           "default": 0.5
+        },
+        {
+          "nome": "e_cd",
+          "simbolo_latex": "e_{cd}",
+          "descrizione": "Efficienza delle pareti riflettenti",
+          "unita": "adim",
+          "min": 0.1,
+          "max": 1.0,
+          "step": 0.05,
+          "default": 0.95
+        }
+      ],
+      "presets": [
+        {
+          "label": "Piano (N=1)",
+          "values": { "N": 1, "s_lambda": 0.25, "e_cd": 0.95 }
+        },
+        {
+          "label": "Diedro 90° lobo singolo (s=0.5λ)",
+          "values": { "N": 2, "s_lambda": 0.5, "e_cd": 0.95 }
+        },
+        {
+          "label": "Diedro 90° farfalla (s=0.8λ)",
+          "values": { "N": 2, "s_lambda": 0.8, "e_cd": 0.95 }
+        },
+        {
+          "label": "Diedro 60° (N=3)",
+          "values": { "N": 3, "s_lambda": 0.6, "e_cd": 0.95 }
         }
       ],
       "tipo_grafico": "polare_2d",
@@ -214,6 +306,44 @@
           "max": 40.0,
           "step": 0.1,
           "default": 12.0
+        },
+        {
+          "nome": "f_D",
+          "simbolo_latex": "f/D",
+          "descrizione": "Rapporto focale di progetto (punto di lavoro)",
+          "unita": "adim",
+          "min": 0.2,
+          "max": 1.4,
+          "step": 0.05,
+          "default": 0.45
+        },
+        {
+          "nome": "eta_ill",
+          "simbolo_latex": "\\eta_{\\text{ill}}",
+          "descrizione": "Fattore di efficienza di illuminazione/bloccaggio feed",
+          "unita": "adim",
+          "min": 0.5,
+          "max": 1.0,
+          "step": 0.05,
+          "default": 0.9
+        }
+      ],
+      "presets": [
+        {
+          "label": "Ottimo f/D=0.45 (n=2)",
+          "values": { "n": 2, "sigma_lambda": 0.0, "D_lambda": 12.0, "f_D": 0.45, "eta_ill": 0.95 }
+        },
+        {
+          "label": "Parabola profonda (f/D=0.25)",
+          "values": { "n": 2, "sigma_lambda": 0.0, "D_lambda": 15.0, "f_D": 0.25, "eta_ill": 0.9 }
+        },
+        {
+          "label": "Feed direttivo (n=6, f/D=0.7)",
+          "values": { "n": 6, "sigma_lambda": 0.0, "D_lambda": 25.0, "f_D": 0.7, "eta_ill": 0.9 }
+        },
+        {
+          "label": "Riflettore rugoso (σ=0.03λ)",
+          "values": { "n": 2, "sigma_lambda": 0.03, "D_lambda": 20.0, "f_D": 0.45, "eta_ill": 0.85 }
         }
       ],
       "tipo_grafico": "cartesiano_2d",
@@ -223,12 +353,12 @@
         "max": 1.6,
         "punti": 290
       },
-      "funzione_js": "const { n, sigma_lambda } = params; if (x <= 0.05) return 0; const theta0 = 2 * Math.atan(1 / (4 * x)); const steps = 30; const dt = theta0 / steps; let integral = 0; for (let i = 0; i < steps; i++) { const th = (i + 0.5) * dt; integral += Math.pow(Math.cos(th), n / 2) * Math.tan(th / 2) * dt; } const cotHalf = 4 * x; const etaFeed = 2 * (n + 1) * cotHalf * cotHalf * integral * integral; const rough = Math.exp(-Math.pow(4 * Math.PI * sigma_lambda, 2)); return Math.min(1.0, etaFeed * rough);"
+      "funzione_js": "const { n, sigma_lambda, eta_ill } = params; if (x <= 0.05) return 0; const theta0 = 2 * Math.atan(1 / (4 * x)); const steps = 30; const dt = theta0 / steps; let integral = 0; for (let i = 0; i < steps; i++) { const th = (i + 0.5) * dt; integral += Math.pow(Math.cos(th), n / 2) * Math.tan(th / 2) * dt; } const cotHalf = 4 * x; const etaFeed = 2 * (n + 1) * cotHalf * cotHalf * integral * integral; const rough = Math.exp(-Math.pow(4 * Math.PI * sigma_lambda, 2)); return Math.min(1.0, etaFeed * rough * (eta_ill ?? 1.0));"
     },
     {
       "id": "patch_microstriscia_rettangolare",
       "titolo": "Antenna patch a microstriscia rettangolare",
-      "spiegazione": "Un'antenna patch rettangolare di dimensioni W x L su substrato dielettrico (spessore h << lambda, permittività eps_r) sopra un piano di massa si dimensiona con W = (v_0/(2f_r))sqrt(2/(eps_r+1)), costante efficace eps_reff = (eps_r+1)/2 + ((eps_r-1)/2)(1+12h/W)^(-1/2) e L = v_0/(2f_rsqrt(eps_reff)) - 2Delta_L. Nel modello a cavità (pareti PEC sopra/sotto, PMC sui 4 lati), il modo fondamentale TM_010 (con b = L > a) presenta due slot radianti in fase separate da L: sul piano E (phi = pi/2) il diagramma vale |cos(beta(L/2)*sin(theta))|, mentre sul piano H (phi = 0) vale |cos(theta)sinc(beta(W/2)*sin(theta))|. L'impedenza d'ingresso si adatta variando la posizione della sonda coassiale o della linea incassata (inset y_0). Il grafico polare mostra il diagramma nel piano E (piano = 0) o H (piano = 1).",
+      "spiegazione": "Un'antenna patch rettangolare di dimensioni W x L su substrato dielettrico (spessore h << lambda, permittività eps_r) sopra un piano di massa si dimensiona con W = (v_0/(2f_r))sqrt(2/(eps_r+1)), costante efficace eps_reff = (eps_r+1)/2 + ((eps_r-1)/2)(1+12h/W)^(-1/2) e L = v_0/(2f_rsqrt(eps_reff)) - 2Delta_L. Nel modello a cavità (pareti PEC sopra/sotto, PMC sui 4 lati), il modo fondamentale TM_010 (con b = L > a) presenta due slot radianti in fase separate da L: sul piano E (phi = pi/2) il diagramma vale |cos(beta(L/2)*sin(theta))|, mentre sul piano H (phi = 0) vale |cos(theta)sinc(beta(W/2)*sin(theta))|. Il grafico polare mostra il diagramma nei due piani principali.",
       "formula_latex": "W = \\frac{v_0}{2f_r}\\sqrt{\\frac{2}{\\varepsilon_r + 1}}, \\quad L = \\frac{1}{2f_r\\sqrt{\\varepsilon_{reff}\\mu_0\\varepsilon_0}} - 2\\Delta L, \\quad f_\\phi(\\theta) = \\cos\\theta\\frac{\\sin\\left(\\beta\\sin\\theta\\frac{W}{2}\\right)}{\\beta\\sin\\theta\\frac{W}{2}}",
       "parametri": [
         {
@@ -260,6 +390,44 @@
           "max": 0.1,
           "step": 0.005,
           "default": 0.02
+        },
+        {
+          "nome": "eps_r",
+          "simbolo_latex": "\\varepsilon_r",
+          "descrizione": "Permittività relativa del substrato dielettrico",
+          "unita": "adim",
+          "min": 1.0,
+          "max": 12.0,
+          "step": 0.2,
+          "default": 2.2
+        },
+        {
+          "nome": "f_GHz",
+          "simbolo_latex": "f_r",
+          "descrizione": "Frequenza di risonanza del patch",
+          "unita": "GHz",
+          "min": 0.5,
+          "max": 10.0,
+          "step": 0.1,
+          "default": 2.4
+        }
+      ],
+      "presets": [
+        {
+          "label": "Rogers RT/duroid (εr=2.2)",
+          "values": { "W_lambda": 0.4, "L_lambda": 0.35, "h_lambda": 0.02, "eps_r": 2.2, "f_GHz": 2.4 }
+        },
+        {
+          "label": "FR-4 Wi-Fi 2.4 GHz (εr=4.4)",
+          "values": { "W_lambda": 0.3, "L_lambda": 0.25, "h_lambda": 0.015, "eps_r": 4.4, "f_GHz": 2.4 }
+        },
+        {
+          "label": "Substrato alto indice (εr=10.2)",
+          "values": { "W_lambda": 0.2, "L_lambda": 0.15, "h_lambda": 0.02, "eps_r": 10.2, "f_GHz": 5.8 }
+        },
+        {
+          "label": "Patch in aria (εr=1.0)",
+          "values": { "W_lambda": 0.5, "L_lambda": 0.45, "h_lambda": 0.04, "eps_r": 1.0, "f_GHz": 2.4 }
         }
       ],
       "tipo_grafico": "polare_2d",
@@ -270,7 +438,7 @@
         "punti": 360
       },
       "funzione_js": "const { W_lambda } = params; if (Math.cos(x) < 0) return 0; const u = Math.PI * W_lambda * Math.sin(x); const sinc = Math.abs(u) < 1e-6 ? 1.0 : Math.sin(u) / u; return Math.abs(Math.cos(x) * sinc);",
-      "funzione_js_piano_e": "const { L_lambda, h_lambda } = params; if (Math.cos(x) < 0) return 0; const uh = Math.PI * h_lambda * Math.sin(x); const sincH = Math.abs(uh) < 1e-6 ? 1.0 : Math.sin(uh) / uh; return Math.abs(sincH * Math.cos(Math.PI * L_lambda * Math.sin(x)));"
+      "funzione_js_piano_e": "const { L_lambda, h_lambda, eps_r } = params; if (Math.cos(x) < 0) return 0; const uh = Math.PI * h_lambda * Math.sqrt(Math.max(eps_r ?? 1, 1)) * Math.sin(x); const sincH = Math.abs(uh) < 1e-6 ? 1.0 : Math.sin(uh) / uh; return Math.abs(sincH * Math.cos(Math.PI * L_lambda * Math.sin(x)));"
     }
   ]
 }

@@ -26,6 +26,40 @@
           "max": 5.0,
           "step": 0.1,
           "default": 1.0
+        },
+        {
+          "nome": "e_cd",
+          "simbolo_latex": "e_{cd}",
+          "descrizione": "Efficienza di radiazione (ridotta per basse R_rad)",
+          "unita": "adim",
+          "min": 0.1,
+          "max": 1.0,
+          "step": 0.05,
+          "default": 0.85
+        },
+        {
+          "nome": "f_MHz",
+          "simbolo_latex": "f",
+          "descrizione": "Frequenza operativa di riferimento",
+          "unita": "MHz",
+          "min": 10,
+          "max": 300,
+          "step": 10,
+          "default": 100
+        }
+      ],
+      "presets": [
+        {
+          "label": "Dipolo cortissimo (0.02λ)",
+          "values": { "L_lambda": 0.02, "I_0": 1.0, "e_cd": 0.6, "f_MHz": 30 }
+        },
+        {
+          "label": "Standard (0.05λ)",
+          "values": { "L_lambda": 0.05, "I_0": 1.0, "e_cd": 0.85, "f_MHz": 100 }
+        },
+        {
+          "label": "Limite corto (0.1λ)",
+          "values": { "L_lambda": 0.1, "I_0": 2.0, "e_cd": 0.95, "f_MHz": 150 }
         }
       ],
       "tipo_grafico": "polare_2d",
@@ -52,6 +86,44 @@
           "max": 2.5,
           "step": 0.05,
           "default": 1.5
+        },
+        {
+          "nome": "e_cd",
+          "simbolo_latex": "e_{cd}",
+          "descrizione": "Efficienza di conduzione e dielettrica",
+          "unita": "adim",
+          "min": 0.1,
+          "max": 1.0,
+          "step": 0.05,
+          "default": 0.95
+        },
+        {
+          "nome": "f_MHz",
+          "simbolo_latex": "f",
+          "descrizione": "Frequenza operativa",
+          "unita": "MHz",
+          "min": 30,
+          "max": 3000,
+          "step": 10,
+          "default": 300
+        }
+      ],
+      "presets": [
+        {
+          "label": "Corto (0.1λ)",
+          "values": { "l_lambda": 0.1, "e_cd": 0.85, "f_MHz": 100 }
+        },
+        {
+          "label": "Mezz'onda (0.5λ)",
+          "values": { "l_lambda": 0.5, "e_cd": 0.98, "f_MHz": 300 }
+        },
+        {
+          "label": "Onda intera (1.0λ)",
+          "values": { "l_lambda": 1.0, "e_cd": 0.95, "f_MHz": 300 }
+        },
+        {
+          "label": "3λ/2 (4 lobi)",
+          "values": { "l_lambda": 1.5, "e_cd": 0.95, "f_MHz": 300 }
         }
       ],
       "tipo_grafico": "polare_2d",
@@ -78,6 +150,54 @@
           "max": 1,
           "step": 1,
           "default": 0
+        },
+        {
+          "nome": "Z_L",
+          "simbolo_latex": "Z_0",
+          "descrizione": "Impedenza caratteristica della linea di alimentazione",
+          "unita": "\\Omega",
+          "min": 25,
+          "max": 150,
+          "step": 5,
+          "default": 50
+        },
+        {
+          "nome": "f_MHz",
+          "simbolo_latex": "f",
+          "descrizione": "Frequenza di risonanza",
+          "unita": "MHz",
+          "min": 30,
+          "max": 3000,
+          "step": 10,
+          "default": 300
+        },
+        {
+          "nome": "e_cd",
+          "simbolo_latex": "e_{cd}",
+          "descrizione": "Efficienza di radiazione",
+          "unita": "adim",
+          "min": 0.1,
+          "max": 1.0,
+          "step": 0.05,
+          "default": 0.95
+        }
+      ],
+      "presets": [
+        {
+          "label": "Dipolo λ/2 su 50Ω",
+          "values": { "piano_massa": 0, "Z_L": 50, "f_MHz": 300, "e_cd": 0.95 }
+        },
+        {
+          "label": "Dipolo λ/2 su 75Ω",
+          "values": { "piano_massa": 0, "Z_L": 75, "f_MHz": 300, "e_cd": 0.98 }
+        },
+        {
+          "label": "Monopolo λ/4 su 50Ω",
+          "values": { "piano_massa": 1, "Z_L": 50, "f_MHz": 900, "e_cd": 0.95 }
+        },
+        {
+          "label": "Monopolo FM 100 MHz",
+          "values": { "piano_massa": 1, "Z_L": 35, "f_MHz": 100, "e_cd": 0.95 }
         }
       ],
       "tipo_grafico": "polare_2d",
@@ -114,6 +234,44 @@
           "max": 1,
           "step": 1,
           "default": 0
+        },
+        {
+          "nome": "Z_0",
+          "simbolo_latex": "Z_0",
+          "descrizione": "Impedenza della linea per calcolo adattamento live",
+          "unita": "\\Omega",
+          "min": 25,
+          "max": 150,
+          "step": 5,
+          "default": 50
+        },
+        {
+          "nome": "l_op",
+          "simbolo_latex": "l_{\\text{op}}/\\lambda",
+          "descrizione": "Lunghezza di lavoro per lettura impedenza live",
+          "unita": "adim",
+          "min": 0.1,
+          "max": 1.6,
+          "step": 0.05,
+          "default": 0.5
+        }
+      ],
+      "presets": [
+        {
+          "label": "R_in dipolo sottile (λ/2)",
+          "values": { "a_lambda": 0.001, "componente": 0, "Z_0": 75, "l_op": 0.5 }
+        },
+        {
+          "label": "X_in risonanza (0.48λ)",
+          "values": { "a_lambda": 0.005, "componente": 1, "Z_0": 50, "l_op": 0.48 }
+        },
+        {
+          "label": "Antirisonanza (l=1.0λ)",
+          "values": { "a_lambda": 0.005, "componente": 0, "Z_0": 50, "l_op": 1.0 }
+        },
+        {
+          "label": "Dipolo spesso (a=0.01λ)",
+          "values": { "a_lambda": 0.01, "componente": 1, "Z_0": 50, "l_op": 0.5 }
         }
       ],
       "tipo_grafico": "cartesiano_2d",
@@ -140,6 +298,50 @@
           "max": 3,
           "step": 1,
           "default": 2
+        },
+        {
+          "nome": "Z_L",
+          "simbolo_latex": "Z_0",
+          "descrizione": "Impedenza della linea bilanciata (piattina)",
+          "unita": "\\Omega",
+          "min": 50,
+          "max": 600,
+          "step": 25,
+          "default": 300
+        },
+        {
+          "nome": "f_MHz",
+          "simbolo_latex": "f",
+          "descrizione": "Frequenza operativa FM/VHF",
+          "unita": "MHz",
+          "min": 30,
+          "max": 1000,
+          "step": 10,
+          "default": 100
+        },
+        {
+          "nome": "e_cd",
+          "simbolo_latex": "e_{cd}",
+          "descrizione": "Efficienza di radiazione",
+          "unita": "adim",
+          "min": 0.1,
+          "max": 1.0,
+          "step": 0.05,
+          "default": 0.95
+        }
+      ],
+      "presets": [
+        {
+          "label": "Dipolo semplice (Nc=1, 75Ω)",
+          "values": { "n_conduttori": 1, "Z_L": 75, "f_MHz": 100, "e_cd": 0.95 }
+        },
+        {
+          "label": "Ripiegato standard (Nc=2, 300Ω)",
+          "values": { "n_conduttori": 2, "Z_L": 300, "f_MHz": 100, "e_cd": 0.95 }
+        },
+        {
+          "label": "Triplo conduttore (Nc=3, 600Ω)",
+          "values": { "n_conduttori": 3, "Z_L": 600, "f_MHz": 150, "e_cd": 0.95 }
         }
       ],
       "tipo_grafico": "polare_2d",
@@ -166,6 +368,54 @@
           "max": 10.0,
           "step": 0.1,
           "default": 6.0
+        },
+        {
+          "nome": "Z_L",
+          "simbolo_latex": "R_T",
+          "descrizione": "Resistenza di terminazione non riflettente",
+          "unita": "\\Omega",
+          "min": 200,
+          "max": 800,
+          "step": 50,
+          "default": 600
+        },
+        {
+          "nome": "e_cd",
+          "simbolo_latex": "e_{cd}",
+          "descrizione": "Efficienza radiativa (parte della potenza è dissipata in R_T)",
+          "unita": "adim",
+          "min": 0.2,
+          "max": 1.0,
+          "step": 0.05,
+          "default": 0.7
+        },
+        {
+          "nome": "f_MHz",
+          "simbolo_latex": "f",
+          "descrizione": "Frequenza operativa HF",
+          "unita": "MHz",
+          "min": 3,
+          "max": 30,
+          "step": 1,
+          "default": 14
+        }
+      ],
+      "presets": [
+        {
+          "label": "Corta (1.5λ)",
+          "values": { "L_lambda": 1.5, "Z_L": 600, "e_cd": 0.6, "f_MHz": 7 }
+        },
+        {
+          "label": "Media (4.0λ)",
+          "values": { "L_lambda": 4.0, "Z_L": 600, "e_cd": 0.7, "f_MHz": 14 }
+        },
+        {
+          "label": "Classica Balanis (6.0λ)",
+          "values": { "L_lambda": 6.0, "Z_L": 600, "e_cd": 0.7, "f_MHz": 14 }
+        },
+        {
+          "label": "Lunga direttiva (10.0λ)",
+          "values": { "L_lambda": 10.0, "Z_L": 650, "e_cd": 0.8, "f_MHz": 21 }
         }
       ],
       "tipo_grafico": "polare_2d",
@@ -212,6 +462,24 @@
           "max": 3.1416,
           "step": 0.157,
           "default": 0.0
+        }
+      ],
+      "presets": [
+        {
+          "label": "Broadside in fase (d=0.5λ, α=0°)",
+          "values": { "k": 1.0, "d_lambda": 0.5, "alpha": 0.0 }
+        },
+        {
+          "label": "End-fire (d=0.25λ, α=-90°)",
+          "values": { "k": 1.0, "d_lambda": 0.25, "alpha": -1.5708 }
+        },
+        {
+          "label": "Controfase (d=0.5λ, α=180°)",
+          "values": { "k": 1.0, "d_lambda": 0.5, "alpha": 3.1416 }
+        },
+        {
+          "label": "Asimmetrica (k=0.5)",
+          "values": { "k": 0.5, "d_lambda": 0.5, "alpha": -1.5708 }
         }
       ],
       "tipo_grafico": "polare_2d",
@@ -261,6 +529,24 @@
           "default": 0.0
         }
       ],
+      "presets": [
+        {
+          "label": "Broadside (β=0°)",
+          "values": { "N": 6, "d_lambda": 0.5, "alpha": 0.0 }
+        },
+        {
+          "label": "End-fire Ordinario",
+          "values": { "N": 6, "d_lambda": 0.25, "alpha": -1.5708 }
+        },
+        {
+          "label": "Hansen-Woodyard",
+          "values": { "N": 6, "d_lambda": 0.25, "alpha": -2.0944 }
+        },
+        {
+          "label": "Beam Steering 45°",
+          "values": { "N": 8, "d_lambda": 0.5, "alpha": -2.2214 }
+        }
+      ],
       "tipo_grafico": "polare_2d",
       "asse_x": {
         "nome": "theta",
@@ -305,6 +591,24 @@
           "max": 50.0,
           "step": 1.0,
           "default": 9.0
+        }
+      ],
+      "presets": [
+        {
+          "label": "Chebyshev -19 dB (b=9)",
+          "values": { "n": 6, "d_lambda": 0.5, "b": 9 }
+        },
+        {
+          "label": "Chebyshev -26 dB (b=20)",
+          "values": { "n": 6, "d_lambda": 0.5, "b": 20 }
+        },
+        {
+          "label": "Quasi-Binomiale (b=50)",
+          "values": { "n": 6, "d_lambda": 0.5, "b": 50 }
+        },
+        {
+          "label": "Lobi stretti -12 dB (b=4)",
+          "values": { "n": 8, "d_lambda": 0.5, "b": 4 }
         }
       ],
       "tipo_grafico": "polare_2d",
@@ -363,6 +667,24 @@
           "default": 0.5
         }
       ],
+      "presets": [
+        {
+          "label": "Matrice 4×4 (λ/2)",
+          "values": { "N_x": 4, "N_y": 4, "d_x_lambda": 0.5, "d_y_lambda": 0.5 }
+        },
+        {
+          "label": "Matrice 8×8 ad alto guadagno",
+          "values": { "N_x": 8, "N_y": 8, "d_x_lambda": 0.5, "d_y_lambda": 0.5 }
+        },
+        {
+          "label": "Rettangolare 8×2 (ventaglio)",
+          "values": { "N_x": 8, "N_y": 2, "d_x_lambda": 0.5, "d_y_lambda": 0.5 }
+        },
+        {
+          "label": "Grating Lobes (d=1.0λ)",
+          "values": { "N_x": 4, "N_y": 4, "d_x_lambda": 1.0, "d_y_lambda": 1.0 }
+        }
+      ],
       "tipo_grafico": "polare_2d",
       "asse_x": {
         "nome": "theta",
@@ -404,7 +726,7 @@
           "simbolo_latex": "S/\\lambda",
           "descrizione": "Passo assiale normalizzato tra le spire",
           "unita": "adim",
-          "min": 0.05,
+          "min": 0.1,
           "max": 0.6,
           "step": 0.02,
           "default": 0.25
@@ -418,6 +740,24 @@
           "max": 20,
           "step": 1,
           "default": 8
+        }
+      ],
+      "presets": [
+        {
+          "label": "Modo Assiale Ottimo (C=1λ, S=0.25λ)",
+          "values": { "mode": 2, "C_lambda": 1.0, "S_lambda": 0.25, "N": 8 }
+        },
+        {
+          "label": "Modo Normale Broadside",
+          "values": { "mode": 1, "C_lambda": 0.2, "S_lambda": 0.1, "N": 6 }
+        },
+        {
+          "label": "Alto guadagno (N=16)",
+          "values": { "mode": 2, "C_lambda": 1.0, "S_lambda": 0.25, "N": 16 }
+        },
+        {
+          "label": "Compatta (N=4)",
+          "values": { "mode": 2, "C_lambda": 1.0, "S_lambda": 0.25, "N": 4 }
         }
       ],
       "tipo_grafico": "polare_2d",
@@ -476,6 +816,24 @@
           "default": -110
         }
       ],
+      "presets": [
+        {
+          "label": "Yagi 3 elementi (1 dir)",
+          "values": { "N_dir": 1, "d_refl": 0.2, "d_dir": 0.2, "alpha_deg": -75 }
+        },
+        {
+          "label": "Yagi standard 6 el. (4 dir)",
+          "values": { "N_dir": 4, "d_refl": 0.25, "d_dir": 0.3, "alpha_deg": -110 }
+        },
+        {
+          "label": "Yagi lunga 12 el. (10 dir)",
+          "values": { "N_dir": 10, "d_refl": 0.25, "d_dir": 0.32, "alpha_deg": -120 }
+        },
+        {
+          "label": "Compatta alta F/B",
+          "values": { "N_dir": 3, "d_refl": 0.25, "d_dir": 0.25, "alpha_deg": -90 }
+        }
+      ],
       "tipo_grafico": "polare_2d",
       "asse_x": {
         "nome": "theta",
@@ -531,6 +889,24 @@
           "max": 1,
           "step": 1,
           "default": 0
+        }
+      ],
+      "presets": [
+        {
+          "label": "Broadside Uniforme (0°)",
+          "values": { "N": 8, "d_lambda": 0.5, "theta0_deg": 0, "taper": 0 }
+        },
+        {
+          "label": "Beam Steering +30° Uniforme",
+          "values": { "N": 8, "d_lambda": 0.5, "theta0_deg": 30, "taper": 0 }
+        },
+        {
+          "label": "Beam Steering +30° Hamming",
+          "values": { "N": 8, "d_lambda": 0.5, "theta0_deg": 30, "taper": 1 }
+        },
+        {
+          "label": "Scansione Estrema +60° (N=16)",
+          "values": { "N": 16, "d_lambda": 0.5, "theta0_deg": 60, "taper": 1 }
         }
       ],
       "tipo_grafico": "polare_2d",

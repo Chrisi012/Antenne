@@ -26,6 +26,34 @@
           "max": 1.0,
           "step": 0.01,
           "default": 0.1
+        },
+        {
+          "nome": "r_obs",
+          "simbolo_latex": "r_{\\text{obs}}",
+          "descrizione": "Distanza di osservazione di riferimento",
+          "unita": "m",
+          "min": 1.0,
+          "max": 40.0,
+          "step": 0.5,
+          "default": 20.0
+        }
+      ],
+      "presets": [
+        {
+          "label": "Dipolo UHF 1 m",
+          "values": { "d": 0.5, "lambda": 0.3, "r_obs": 5.0 }
+        },
+        {
+          "label": "Parabola 10 GHz",
+          "values": { "d": 1.2, "lambda": 0.03, "r_obs": 35.0 }
+        },
+        {
+          "label": "Array 5G 28 GHz",
+          "values": { "d": 0.2, "lambda": 0.01, "r_obs": 10.0 }
+        },
+        {
+          "label": "Test Campo Vicino",
+          "values": { "d": 1.5, "lambda": 0.1, "r_obs": 4.0 }
         }
       ],
       "tipo_grafico": "cartesiano_2d",
@@ -62,6 +90,30 @@
           "max": 0.1,
           "step": 0.005,
           "default": 0.05
+        },
+        {
+          "nome": "f_MHz",
+          "simbolo_latex": "f",
+          "descrizione": "Frequenza operativa di riferimento",
+          "unita": "MHz",
+          "min": 30,
+          "max": 3000,
+          "step": 10,
+          "default": 300
+        }
+      ],
+      "presets": [
+        {
+          "label": "Dipolo elementare 0.05λ",
+          "values": { "I": 1.0, "dl_lambda": 0.05, "f_MHz": 300 }
+        },
+        {
+          "label": "Alta corrente 3 A",
+          "values": { "I": 3.0, "dl_lambda": 0.05, "f_MHz": 300 }
+        },
+        {
+          "label": "Limite corto 0.1λ",
+          "values": { "I": 2.0, "dl_lambda": 0.1, "f_MHz": 900 }
         }
       ],
       "tipo_grafico": "polare_2d",
@@ -98,6 +150,34 @@
           "max": 1.0,
           "step": 0.05,
           "default": 1.0
+        },
+        {
+          "nome": "theta_1_op",
+          "simbolo_latex": "\\theta_{1,\\text{op}}",
+          "descrizione": "Larghezza del fascio nel piano principale (punto di lavoro)",
+          "unita": "rad",
+          "min": 0.1,
+          "max": 2.5,
+          "step": 0.05,
+          "default": 0.25
+        }
+      ],
+      "presets": [
+        {
+          "label": "Fascio stretto 10°",
+          "values": { "theta_2": 0.18, "eta": 0.9, "theta_1_op": 0.18 }
+        },
+        {
+          "label": "Tromba tipica 25°",
+          "values": { "theta_2": 0.45, "eta": 0.95, "theta_1_op": 0.45 }
+        },
+        {
+          "label": "Antenna a bassa efficienza",
+          "values": { "theta_2": 0.35, "eta": 0.4, "theta_1_op": 0.35 }
+        },
+        {
+          "label": "Fascio largo 60°",
+          "values": { "theta_2": 1.05, "eta": 0.95, "theta_1_op": 1.05 }
         }
       ],
       "tipo_grafico": "cartesiano_2d",
@@ -146,6 +226,24 @@
           "default": 1.57
         }
       ],
+      "presets": [
+        {
+          "label": "Lineare (Δφ=0°)",
+          "values": { "E_x0": 1.0, "E_y0": 1.0, "phi": 0.0 }
+        },
+        {
+          "label": "Circolare RHCP (Δφ=-90°)",
+          "values": { "E_x0": 1.0, "E_y0": 1.0, "phi": -1.57 }
+        },
+        {
+          "label": "Circolare LHCP (Δφ=+90°)",
+          "values": { "E_x0": 1.0, "E_y0": 1.0, "phi": 1.57 }
+        },
+        {
+          "label": "Ellittica 2:1",
+          "values": { "E_x0": 2.0, "E_y0": 1.0, "phi": -1.57 }
+        }
+      ],
       "tipo_grafico": "cartesiano_2d",
       "asse_x": {
         "nome": "theta_a",
@@ -180,6 +278,44 @@
           "max": 100,
           "step": 5,
           "default": 50
+        },
+        {
+          "nome": "R_A_op",
+          "simbolo_latex": "R_{A,\\text{op}}",
+          "descrizione": "Resistenza operativa ai morsetti d'antenna",
+          "unita": "\\Omega",
+          "min": 5,
+          "max": 200,
+          "step": 1,
+          "default": 73
+        },
+        {
+          "nome": "e_cd",
+          "simbolo_latex": "e_{cd}",
+          "descrizione": "Efficienza di conduzione e dielettrica",
+          "unita": "adim",
+          "min": 0.1,
+          "max": 1.0,
+          "step": 0.05,
+          "default": 0.95
+        }
+      ],
+      "presets": [
+        {
+          "label": "Adattamento perfetto 50Ω",
+          "values": { "X_A": 0, "Z_0": 50, "R_A_op": 50, "e_cd": 1.0 }
+        },
+        {
+          "label": "Dipolo λ/2 su 50Ω",
+          "values": { "X_A": 42, "Z_0": 50, "R_A_op": 73, "e_cd": 0.95 }
+        },
+        {
+          "label": "Dipolo λ/2 su 75Ω",
+          "values": { "X_A": 0, "Z_0": 75, "R_A_op": 73, "e_cd": 0.95 }
+        },
+        {
+          "label": "Carico reattivo disadattato",
+          "values": { "X_A": -80, "Z_0": 50, "R_A_op": 20, "e_cd": 0.85 }
         }
       ],
       "tipo_grafico": "cartesiano_2d",
@@ -216,6 +352,30 @@
           "max": 100,
           "step": 5,
           "default": 50
+        },
+        {
+          "nome": "f_op",
+          "simbolo_latex": "f_{\\text{op}}",
+          "descrizione": "Frequenza operativa della misura EMC",
+          "unita": "MHz",
+          "min": 20,
+          "max": 200,
+          "step": 5,
+          "default": 100
+        }
+      ],
+      "presets": [
+        {
+          "label": "Dipolo λ/2 su 50Ω",
+          "values": { "G": 1.65, "Z_L": 50, "f_op": 100 }
+        },
+        {
+          "label": "Log-periodica G=6",
+          "values": { "G": 6.0, "Z_L": 50, "f_op": 150 }
+        },
+        {
+          "label": "Ricevitore TV 75Ω",
+          "values": { "G": 3.5, "Z_L": 75, "f_op": 80 }
         }
       ],
       "tipo_grafico": "cartesiano_2d",
@@ -272,6 +432,34 @@
           "max": 100.0,
           "step": 1.0,
           "default": 10.0
+        },
+        {
+          "nome": "r_op",
+          "simbolo_latex": "r_{\\text{op}}",
+          "descrizione": "Distanza di riferimento del collegamento",
+          "unita": "m",
+          "min": 10,
+          "max": 1000,
+          "step": 10,
+          "default": 100
+        }
+      ],
+      "presets": [
+        {
+          "label": "Wi-Fi 2.4 GHz (λ=0.12m)",
+          "values": { "W_T1": 0.1, "lambda": 0.12, "G_1": 2.0, "G_2": 2.0, "r_op": 50 }
+        },
+        {
+          "label": "Ponte radio 10 GHz (λ=0.03m)",
+          "values": { "W_T1": 2.0, "lambda": 0.03, "G_1": 100.0, "G_2": 100.0, "r_op": 500 }
+        },
+        {
+          "label": "Link UHF 300 MHz",
+          "values": { "W_T1": 5.0, "lambda": 1.0, "G_1": 4.0, "G_2": 2.0, "r_op": 300 }
+        },
+        {
+          "label": "Alta potenza 25 W",
+          "values": { "W_T1": 25.0, "lambda": 0.15, "G_1": 20.0, "G_2": 20.0, "r_op": 200 }
         }
       ],
       "tipo_grafico": "cartesiano_2d",
@@ -328,6 +516,34 @@
           "max": 0.1,
           "step": 0.005,
           "default": 0.015
+        },
+        {
+          "nome": "L_op",
+          "simbolo_latex": "L_{\\text{op}}",
+          "descrizione": "Lunghezza di riferimento della linea di alimentazione",
+          "unita": "m",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "default": 20
+        }
+      ],
+      "presets": [
+        {
+          "label": "Cielo freddo, linea ideale",
+          "values": { "T_A": 15, "eta": 1.0, "T_0": 290, "alpha": 0.0, "L_op": 10 }
+        },
+        {
+          "label": "Cielo sereno + coassiale",
+          "values": { "T_A": 48, "eta": 0.95, "T_0": 300, "alpha": 0.015, "L_op": 20 }
+        },
+        {
+          "label": "Puntamento suolo (TA=290K)",
+          "values": { "T_A": 290, "eta": 0.9, "T_0": 295, "alpha": 0.02, "L_op": 25 }
+        },
+        {
+          "label": "Antenna con perdite (η=0.6)",
+          "values": { "T_A": 30, "eta": 0.6, "T_0": 300, "alpha": 0.03, "L_op": 30 }
         }
       ],
       "tipo_grafico": "cartesiano_2d",
@@ -350,7 +566,7 @@
           "simbolo_latex": "a/\\lambda",
           "descrizione": "Raggio normalizzato della spira",
           "unita": "adim",
-          "min": 0.05,
+          "min": 0.1,
           "max": 1.5,
           "step": 0.05,
           "default": 0.1
@@ -364,6 +580,34 @@
           "max": 5.0,
           "step": 0.1,
           "default": 1.0
+        },
+        {
+          "nome": "e_cd",
+          "simbolo_latex": "e_{cd}",
+          "descrizione": "Efficienza di radiazione della spira",
+          "unita": "adim",
+          "min": 0.1,
+          "max": 1.0,
+          "step": 0.05,
+          "default": 0.9
+        }
+      ],
+      "presets": [
+        {
+          "label": "Spira piccola (0.1λ)",
+          "values": { "a_lambda": 0.1, "I0": 1.0, "e_cd": 0.7 }
+        },
+        {
+          "label": "Risonante C=λ (a=0.16λ)",
+          "values": { "a_lambda": 0.15, "I0": 1.5, "e_cd": 0.9 }
+        },
+        {
+          "label": "Spira 0.5λ (lobi laterali)",
+          "values": { "a_lambda": 0.5, "I0": 1.0, "e_cd": 0.95 }
+        },
+        {
+          "label": "Spira grande (1.0λ)",
+          "values": { "a_lambda": 1.0, "I0": 1.0, "e_cd": 0.95 }
         }
       ],
       "tipo_grafico": "polare_2d",
